@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratorio de enlaces · Practicamos</title>
+<link rel="stylesheet" href="../css/estilo.css">
+<style>
+/* VOICE everyday learning for a 13-year-old: playful but clear, the bench is the star
+   IDEA a school lab bench on graph paper, atoms picked from periodic-table tiles
+   PICTURE the live board: Bohr atoms whose dashed "huecos" fill with the partner's coloured electrons
+   COLOUR white paper, cobalt band, coral for selection, amber for huecos, green for "completo"
+   TYPE Fredoka for titles and element symbols + Nunito for text
+   LAYOUT laptop: tiles | board | guide panel; tablet portrait: tiles row on top, board, panel below */
+:root{--bond:light-dark(#151b36,#dfe4f7);--nuctext:light-dark(#ffffff,#0e1326);
+--e-H:light-dark(#8a94a6,#b4bccd);--e-C:light-dark(#2b2f3a,#8d97ad);--e-N:light-dark(#2453e0,#7b9bff);--e-O:light-dark(#e0322b,#ff6b63);
+--e-F:light-dark(#4f9d1f,#8bd65a);--e-S:light-dark(#9c6b00,#e0b13a);--e-Cl:light-dark(#0f9a63,#3fd69a);--e-Na:light-dark(#7b3fe4,#a983ff);
+--e-Mg:light-dark(#0b8aab,#3cc6e8);--e-K:light-dark(#c43dbf,#e675e1);--e-Ca:light-dark(#d9650f,#ff9a4d);--e-Ne:light-dark(#d6336c,#ff6f9f)}
+html,body{height:100%}
+body{display:flex;flex-direction:column}
+main{flex:1;display:grid;grid-template-columns:164px minmax(0,1fr) 330px;gap:16px;padding:16px max(2vw,16px);min-height:600px}
+#pal{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}
+.tile{--c:var(--e-H);--f:var(--cat-nonmetal);aspect-ratio:1;border-radius:12px;border:2px solid color-mix(in srgb,var(--f) 70%,#000 12%);background:var(--f);color:var(--cat-ink);position:relative;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px;font:inherit}
+.tile:hover{border-color:var(--cat-ink)}
+.tile .dot{position:absolute;top:7px;right:7px;width:11px;height:11px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px #fff}
+.tile:active{transform:translateY(1px)}
+.tile .z{position:absolute;top:3px;left:7px;font-size:13px;color:#4a5170}
+.tile .s{font:700 27px/1 Fredoka,sans-serif;color:var(--cat-ink)}
+.tile .n{font-size:13px;line-height:1.2;margin-top:3px}
+.palnote{grid-column:1/-1;font-size:13px;color:var(--soft);margin:2px 0 0}
+.boardwrap{position:relative;border-radius:18px;border:1px solid var(--line);overflow:hidden;min-height:480px;}
+#board{position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none}
+#toast{position:absolute;left:12px;right:12px;top:12px;background:color-mix(in srgb,var(--bg) 92%,transparent);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-weight:600;pointer-events:none;box-shadow:0 2px 0 var(--line)}
+#toast.win{border-color:var(--ok);color:var(--ok)}
+#toast.bad{border-color:var(--sel)}
+#empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--soft);padding:24px;pointer-events:none;font:500 19px/1.4 Fredoka,sans-serif}
+.tools{position:absolute;right:12px;bottom:12px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+aside{display:flex;flex-direction:column;gap:12px;overflow-y:auto}
+.card h3{display:flex;align-items:center;gap:10px}
+.card p{margin:0 0 10px}
+.card ol{margin:0;padding-left:20px}
+.card li{margin-bottom:6px}
+.meta{font-size:14px;color:var(--soft);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
+.dots{display:flex;flex-wrap:wrap;gap:4px}
+.dots button{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);background:var(--bg);color:var(--soft);font:600 12px Nunito;cursor:pointer;padding:0}
+.dots button.done{background:var(--ok);border-color:var(--ok);color:var(--bg)}
+.dots button.cur{border-color:var(--band);color:var(--ink)}
+.hint{background:var(--holefill);border-radius:10px;padding:8px 12px}
+.seg.sm{margin-bottom:12px}.seg.sm button{font-size:15px;padding:6px 14px}
+.card h4{font:600 16px Fredoka,sans-serif;margin:14px 0 0}
+.intro{background:var(--bg);border-radius:10px;padding:8px 12px;font-size:15px}
+.winbox{border:2px solid var(--ok);border-radius:12px;padding:12px;margin-top:10px;background:var(--bg)}
+.winbox strong{color:var(--ok);font:600 19px Fredoka,sans-serif;display:block;margin-bottom:4px}
+.badge{font:700 22px/1 Fredoka,sans-serif;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--nuctext);flex:none}
+.shells{font-weight:800;font-variant-numeric:tabular-nums}
+.now{border-top:1px solid var(--line);padding-top:10px;margin-top:4px;font-weight:600}
+.now.ok{color:var(--ok)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font-size:13px;border-radius:999px;padding:3px 10px;background:var(--bg);border:1px solid var(--line);color:var(--soft);white-space:nowrap}
+.chip.got{border-color:var(--ok);color:var(--ink);font-weight:600}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;font-size:14px}
+.legend svg{width:44px;height:22px}
+#board .hitc{fill:transparent}
+#board .atom{cursor:grab}
+#board .shell{fill:none;stroke:var(--line);stroke-width:1.5}
+#board .okring{fill:none;stroke:var(--ok);stroke-width:3}
+#board .outer{fill:none;stroke:var(--soft);stroke-width:1.6;opacity:.6}
+#board .ok .outer{stroke:var(--ok);stroke-width:3;opacity:1}
+#board .ghost{fill:none;stroke:var(--soft);stroke-width:1.4;stroke-dasharray:3 5;opacity:.5}
+#board .ei{opacity:.5}
+#board .e{stroke:var(--paper);stroke-width:1.5}
+#board .hole{fill:var(--holefill);stroke:var(--hole);stroke-width:2;stroke-dasharray:3 2.2}
+#board .sel .hole{stroke-width:3}
+#board .halo{fill:color-mix(in srgb,var(--sel) 12%,transparent);stroke:var(--sel);stroke-width:2.5}
+#board .nuc{stroke:var(--paper);stroke-width:2}
+#board .sym{fill:var(--nuctext);font:700 15px Fredoka,sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+#board .chg{fill:var(--ink)}
+#board .chgt{fill:var(--bg);font:700 12px Nunito,sans-serif;text-anchor:middle;dominant-baseline:central}
+#board .bl{stroke:var(--bond);stroke-width:3.5;stroke-linecap:round}
+#board .hit{stroke:transparent;stroke-width:26;cursor:pointer}
+#board .hit:hover+.bl,#board .hit:hover~.bl{stroke:var(--sel)}
+#board .ionl{stroke-width:2.5;stroke-dasharray:6 5;fill:none}
+#board .ionlab{font:700 13px Nunito,sans-serif;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:var(--paper);stroke-width:4px}
+#board .pill,#board .pillt,#board .ionlab{pointer-events:none}
+#board .pill{fill:var(--bg);stroke:var(--line);stroke-width:1.5}
+#board .pill.ok{fill:var(--ok);stroke:var(--ok)}
+#board .pillt{font:700 14px Nunito,sans-serif;text-anchor:middle;dominant-baseline:central;fill:var(--soft)}
+#board .pillt.ok{fill:var(--bg)}
+@media(max-width:1060px){.crumb p{display:none}main{grid-template-columns:minmax(0,1fr) 300px}#pal{grid-column:1/-1;display:flex;overflow-x:auto;padding-bottom:4px}.tile{flex:0 0 78px;height:78px;aspect-ratio:auto}.palnote{display:none}}
+@media(max-width:760px){html,body{height:auto}main{grid-template-columns:minmax(0,1fr)}.boardwrap{min-height:540px}aside{overflow:visible}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../index.html"><b>Practica</b>mos</a>
+  <div class="crumb"><h1>Laboratorio de enlaces</h1><p>Une átomos rellenando los huecos de su última capa.</p></div>
+  <div class="tabs" role="group" aria-label="Modo">
+    <button id="mRetos" aria-pressed="true">Retos</button>
+    <button id="mLibre" aria-pressed="false">Laboratorio libre</button>
+  </div>
+  <a class="back" href="../index.html">← Inicio</a>
+</header>
+<main>
+  <div id="pal" aria-label="Elementos"></div>
+  <div class="boardwrap paper">
+    <svg id="board" role="img" aria-label="Mesa de trabajo con los átomos"></svg>
+    <div id="empty">Toca un elemento para ponerlo en la mesa</div>
+    <div id="toast" role="status"></div>
+    <div class="tools">
+      <button class="btn" id="zoomOut" aria-label="Alejar">−</button><button class="btn" id="zoomIn" aria-label="Acercar">+</button>
+      <button class="btn main" id="fillH" hidden disabled>Completar con H</button>
+      <button class="btn" id="delAtom" disabled>Quitar átomo</button>
+      <button class="btn" id="clear">Vaciar mesa</button>
+    </div>
+  </div>
+  <aside>
+    <div id="top"></div>
+    <div class="card" id="info"></div>
+    <div class="card">
+      <h3>Leyenda</h3>
+      <div class="legend">
+        <svg viewBox="0 0 44 22"><circle cx="16" cy="11" r="6" fill="var(--e-O)"/><circle cx="30" cy="11" r="6" fill="var(--e-H)"/></svg><span>Electrones (cada color es el de su átomo)</span>
+        <svg viewBox="0 0 44 22"><circle cx="22" cy="11" r="6" fill="var(--holefill)" stroke="var(--hole)" stroke-width="2" stroke-dasharray="3 2.2"/></svg><span>Hueco: falta un electrón</span>
+        <svg viewBox="0 0 44 22"><line x1="4" y1="11" x2="40" y2="11" stroke="var(--bond)" stroke-width="3.5" stroke-linecap="round"/></svg><span>Enlace covalente: comparten un par</span>
+        <svg viewBox="0 0 44 22"><line x1="4" y1="11" x2="32" y2="11" stroke="var(--e-Na)" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M32 5 L42 11 L32 17Z" fill="var(--e-Na)"/></svg><span>Enlace iónico: un átomo cede electrones</span>
+        <svg viewBox="0 0 44 22"><circle cx="22" cy="11" r="9" fill="none" stroke="var(--ok)" stroke-width="3"/></svg><span>Capa completa: átomo estable</span>
+      </div>
+    </div>
+  </aside>
+</main>
+<script>
+{
+const EL={H:{n:'Hidrógeno',z:1,sh:[1],t:'nm'},C:{n:'Carbono',z:6,sh:[2,4],t:'nm'},N:{n:'Nitrógeno',z:7,sh:[2,5],t:'nm'},O:{n:'Oxígeno',z:8,sh:[2,6],t:'nm'},
+F:{n:'Flúor',z:9,sh:[2,7],t:'nm'},S:{n:'Azufre',z:16,sh:[2,8,6],t:'nm'},Cl:{n:'Cloro',z:17,sh:[2,8,7],t:'nm'},Ne:{n:'Neón',z:10,sh:[2,8],t:'ng'},
+Na:{n:'Sodio',z:11,sh:[2,8,1],t:'m'},K:{n:'Potasio',z:19,sh:[2,8,8,1],t:'m'},Mg:{n:'Magnesio',z:12,sh:[2,8,2],t:'m'},Ca:{n:'Calcio',z:20,sh:[2,8,8,2],t:'m'}};
+const ORDER=Object.keys(EL);
+const FAM={H:'nonmetal',C:'nonmetal',N:'nonmetal',O:'nonmetal',S:'nonmetal',F:'halogen',Cl:'halogen',Ne:'noble',Na:'alkali',K:'alkali',Mg:'alkaline',Ca:'alkaline'};
+const col=s=>`var(--e-${s})`, val=s=>EL[s].sh.at(-1), cap=s=>EL[s].sh.length===1?2:8;
+const shellR=k=>14+12*k, Rof=a=>shellR(EL[a.el].sh.length), nm=s=>EL[s].n.toLowerCase();
+const SUBS='₀₁₂₃₄₅₆₇₈₉', sub=f=>f.replace(/\d/g,d=>SUBS[d]);
+const parse=f=>{const c={};for(const m of f.matchAll(/([A-Z][a-z]?)(\d*)/g))c[m[1]]=(c[m[1]]||0)+(+m[2]||1);return c};
+const keyOf=c=>Object.keys(c).sort().map(s=>s+c[s]).join('');
+const DICT_LIST=[['H2','hidrógeno'],['O2','oxígeno'],['N2','nitrógeno'],['F2','flúor'],['Cl2','cloro'],['HCl','cloruro de hidrógeno'],['HF','fluoruro de hidrógeno'],
+['H2O','agua'],['H2S','sulfuro de hidrógeno'],['NH3','amoniaco'],['CO2','dióxido de carbono'],['H2O2','agua oxigenada'],
+['HCN','cianuro de hidrógeno'],['CCl4','tetracloruro de carbono'],
+['N2H4','hidracina'],['NCl3','tricloruro de nitrógeno'],['OF2','difluoruro de oxígeno'],['Cl2O','monóxido de dicloro'],['CS2','disulfuro de carbono'],['ClF','fluoruro de cloro'],
+['NaCl','cloruro de sodio (sal común)'],['KCl','cloruro de potasio'],['NaF','fluoruro de sodio'],['KF','fluoruro de potasio'],['MgO','óxido de magnesio'],['CaO','óxido de calcio'],
+['MgCl2','cloruro de magnesio'],['CaCl2','cloruro de calcio'],['MgF2','fluoruro de magnesio'],['CaF2','fluoruro de calcio'],['Na2O','óxido de sodio'],['K2O','óxido de potasio'],
+['Na2S','sulfuro de sodio'],['MgS','sulfuro de magnesio'],['CaS','sulfuro de calcio'],['NaOH','hidróxido de sodio'],['KOH','hidróxido de potasio'],['MgO2H2','hidróxido de magnesio','Mg(OH)2'],['CaO2H2','hidróxido de calcio','Ca(OH)2']];
+const DICT={};for(const [f,n,d] of DICT_LIST){const k=keyOf(parse(f));DICT[k]={id:k,f:sub(d||f),n}}
+/* Química orgánica: cada compuesto se define por su estructura (SMILES simplificado) y se reconoce por cómo están unidos los átomos, no solo por la fórmula. */
+const VAL={C:4,N:3,O:2,S:2,Cl:1,F:1};
+const hs=t=>{let h=5381;for(const c of t)h=((h*33)^c.charCodeAt(0))>>>0;return h.toString(36)};
+function wl(nodes){let lab=nodes.map(n=>n.l);for(let it=0;it<nodes.length;it++)lab=nodes.map((n,i)=>hs(lab[i]+'('+n.nb.map(([j,o])=>o+lab[j]).sort().join(',')+')'));return lab.sort().join('.')}
+function smiNodes(t){const at=[],bd=[],st=[],ring={};let prev=-1,ord=1;
+  for(let i=0;i<t.length;){const ch=t[i];
+    if(ch==='('){st.push(prev);i++}else if(ch===')'){prev=st.pop();i++}else if(ch==='='){ord=2;i++}else if(ch==='#'){ord=3;i++}
+    else if(ch>='0'&&ch<='9'){if(ring[ch]){bd.push([ring[ch].a,prev,Math.max(ring[ch].o,ord)]);delete ring[ch]}else ring[ch]={a:prev,o:ord};ord=1;i++}
+    else{const el=t.startsWith('Cl',i)?'Cl':ch;i+=el.length;at.push(el);const k=at.length-1;if(prev>=0)bd.push([prev,k,ord]);ord=1;prev=k}}
+  const nodes=at.map(el=>({el,nb:[],s:0}));for(const[a,b,o]of bd){nodes[a].nb.push([b,o]);nodes[b].nb.push([a,o]);nodes[a].s+=o;nodes[b].s+=o}
+  nodes.forEach(n=>n.l=n.el+(VAL[n.el]-n.s));return nodes}
+const ORG_LIST=[['C','metano','CH4','alcano'],['CC','etano','CH3–CH3','alcano'],['CCC','propano','CH3–CH2–CH3','alcano'],['CCCC','butano','CH3–CH2–CH2–CH3','alcano'],
+['CC(C)C','metilpropano','CH3–CH(CH3)–CH3','alcano'],['CCCCC','pentano','CH3–(CH2)3–CH3','alcano'],['C1CCCCC1','ciclohexano','C6H12','cicloalcano'],
+['C=C','eteno','CH2=CH2','alqueno'],['CC=C','propeno','CH3–CH=CH2','alqueno'],['C#C','etino','CH≡CH','alquino'],['CC#C','propino','CH3–C≡CH','alquino'],
+['C1=CC=CC=C1','benceno','C6H6','aromático'],['CO','metanol','CH3–OH','alcohol'],['CCO','etanol','CH3–CH2–OH','alcohol'],['CCCO','propan-1-ol','CH3–CH2–CH2–OH','alcohol'],
+['CC(O)C','propan-2-ol','CH3–CHOH–CH3','alcohol'],['OCCO','etanodiol','HO–CH2–CH2–OH','alcohol'],['OCC(O)CO','glicerina','CH2OH–CHOH–CH2OH','alcohol'],
+['COC','dimetil éter','CH3–O–CH3','éter'],['C=O','metanal','HCHO','aldehído'],['CC=O','etanal','CH3–CHO','aldehído'],['CC(C)=O','propanona (acetona)','CH3–CO–CH3','cetona'],
+['OC=O','ácido metanoico','HCOOH','ácido'],['CC(=O)O','ácido acético','CH3–COOH','ácido'],['CN','metilamina','CH3–NH2','amina'],['CCN','etilamina','CH3–CH2–NH2','amina'],
+['NC(N)=O','urea','CO(NH2)2','amida'],['CCl','clorometano','CH3Cl','derivado halogenado'],['ClCCl','diclorometano','CH2Cl2','derivado halogenado'],['ClC(Cl)Cl','cloroformo','CHCl3','derivado halogenado']];
+const ORG={},ORG_ID={};for(const[smi,n,d,fam]of ORG_LIST){const o={id:'o:'+smi,f:sub(d),n,fam};ORG[wl(smiNodes(smi))]=o;ORG_ID[o.id]=o}
+const ALLN=Object.keys(DICT).length+ORG_LIST.length;
+const RETOS=[
+{f:'H2',els:['H'],t:'Dos hidrógenos',txt:'Cada hidrógeno tiene 1 electrón y un hueco: su única capa se llena con 2. Únelos para que cada uno rellene su hueco con el electrón del otro.',hint:'Toca un hidrógeno para seleccionarlo y después toca el otro.',exp:'Comparten un par de electrones: es un enlace covalente simple. Ahora cada hidrógeno tiene 2 electrones y está completo.'},
+{f:'HCl',els:['H','Cl'],t:'Cloruro de hidrógeno',txt:'El cloro tiene 7 electrones en su última capa: le falta 1 para llegar a 8. Al hidrógeno también le falta 1.',hint:'Pon un hidrógeno y un cloro en la mesa y únelos.',exp:'Un solo par compartido completa a los dos: el hidrógeno llega a 2 y el cloro a 8. Al cloro le quedan 3 pares que no comparte.'},
+{f:'H2O',els:['H','O'],t:'Una molécula de agua',txt:'El oxígeno tiene 6 electrones en la última capa, así que tiene 2 huecos. ¿Cuántos hidrógenos necesita?',hint:'Selecciona el oxígeno y toca un hidrógeno. El oxígeno sigue seleccionado: toca el segundo hidrógeno.',exp:'El oxígeno forma dos enlaces simples, uno con cada hidrógeno: 6 + 2 = 8. Le quedan 2 pares sin compartir.'},
+{f:'NH3',els:['H','N'],t:'Amoniaco',txt:'El nitrógeno tiene 5 electrones en su última capa. Cuenta cuántos huecos tiene.',hint:'5 + 3 = 8: necesita tres hidrógenos.',exp:'Tres enlaces simples completan al nitrógeno. Le queda un par sin compartir.'},
+{f:'CH4',els:['H','C'],t:'Metano',txt:'El carbono tiene 4 electrones y 4 huecos: es el campeón de los enlaces. Por eso hay tantísimos compuestos de carbono.',hint:'Un carbono y cuatro hidrógenos.',exp:'Cuatro enlaces simples: el carbono comparte todos sus electrones y llega a 8. Es el gas natural de las cocinas.'},
+{f:'O2',els:['O'],t:'Oxígeno del aire',txt:'Dos oxígenos. A cada uno le faltan 2 electrones. Con un solo par compartido no llegan…',hint:'Une los dos oxígenos y vuelve a tocar la misma pareja: compartirán dos pares. Eso es un enlace doble.',exp:'Dos pares compartidos forman un enlace doble. Así respiramos el oxígeno: como O₂.'},
+{f:'CO2',els:['C','O'],t:'Dióxido de carbono',txt:'Un carbono (4 huecos) y oxígenos (2 huecos cada uno). Piensa cuántos pares comparte con cada oxígeno.',hint:'El carbono hace un enlace doble con cada oxígeno.',exp:'Dos enlaces dobles: el carbono comparte 4 pares y cada oxígeno 2. Es el gas que exhalamos.'},
+{f:'N2',els:['N'],t:'Nitrógeno del aire',txt:'A cada nitrógeno le faltan 3 electrones. Es el gas más abundante del aire.',hint:'Une los dos nitrógenos tres veces: enlace triple.',exp:'Tres pares compartidos: un enlace triple, muy fuerte. Por eso el nitrógeno del aire casi no reacciona.'},
+{f:'NaCl',els:['Na','Cl'],t:'Sal común',txt:'Ahora llega un metal. El sodio solo tiene 1 electrón en su última capa: le cuesta menos soltarlo que conseguir 7. Al cloro le falta justo 1.',hint:'Selecciona el sodio y toca el cloro: el sodio le cede su electrón.',exp:'Esto es un enlace iónico: el sodio queda como ion Na⁺ y el cloro como Cl⁻. No comparten: uno da y otro recibe, y se atraen por tener cargas opuestas.'},
+{f:'MgO',els:['Mg','O'],t:'Óxido de magnesio',txt:'El magnesio tiene 2 electrones que soltar. El oxígeno tiene 2 huecos.',hint:'Toca el magnesio y luego el oxígeno, dos veces.',exp:'El magnesio cede 2 electrones y queda como Mg²⁺; el oxígeno los recibe y queda como O²⁻.'},
+{f:'MgCl2',els:['Mg','Cl'],t:'Cloruro de magnesio',txt:'El magnesio quiere soltar 2 electrones, pero cada cloro solo tiene 1 hueco.',hint:'Un magnesio cede un electrón a cada uno de dos cloros.',exp:'Mg²⁺ y dos Cl⁻: las cargas se compensan (+2 −1 −1 = 0).'},
+{f:'Na2O',els:['Na','O'],t:'Óxido de sodio',txt:'Al revés que antes: el oxígeno necesita 2 electrones, pero cada sodio solo puede dar 1.',hint:'Dos sodios, cada uno cede su electrón al mismo oxígeno.',exp:'Dos Na⁺ y un O²⁻. Fíjate en que la fórmula sale sola de contar huecos.'},
+{f:'C2H4',els:['C','H'],t:'Eteno',txt:'Dos carbonos y varios hidrógenos. Entre los carbonos hay algo especial.',hint:'Une los dos carbonos con un enlace doble y completa con hidrógenos.',exp:'Un enlace doble entre carbonos y dos hidrógenos en cada uno. Es el gas que hace madurar la fruta.'},
+{f:'HCN',els:['H','C','N'],t:'Cianuro de hidrógeno',txt:'Hidrógeno, carbono y nitrógeno, uno de cada. Cuenta bien los huecos de cada uno.',hint:'El carbono hace un enlace simple con el hidrógeno y uno triple con el nitrógeno.',exp:'H–C≡N: el carbono usa sus 4 huecos (1 + 3) y el nitrógeno sus 3.'},
+{f:'NaOH',els:['Na','O','H'],t:'Sosa cáustica',txt:'¡Mezcla de enlaces! Un sodio, un oxígeno y un hidrógeno.',hint:'El oxígeno comparte un par con el hidrógeno y recibe un electrón del sodio.',exp:'El grupo O–H tiene un enlace covalente y, además, el sodio le cede un electrón: Na⁺ y OH⁻ se unen por enlace iónico.'}];
+const ORETOS=[
+{smi:'CC',els:['C','H'],t:'Etano',txt:'Dos carbonos unidos entre sí. Cada carbono tiene 4 huecos: uno lo usa para el otro carbono y los demás los rellena con hidrógenos.',hint:'Une los dos carbonos. Luego selecciona uno y pulsa «Completar con H».',exp:'Un enlace simple C–C y seis hidrógenos: CH₃–CH₃. Los compuestos de solo carbono e hidrógeno con enlaces simples son los alcanos.'},
+{smi:'CCC',els:['C','H'],t:'Propano',txt:'Ahora una cadena de tres carbonos.',hint:'Une C–C–C y después pulsa «Completar con H».',exp:'CH₃–CH₂–CH₃, el gas de las bombonas. El carbono del medio solo lleva 2 hidrógenos porque usa 2 huecos para sus vecinos.'},
+{smi:'CCCC',els:['C','H'],t:'Butano',txt:'Una cadena recta de cuatro carbonos.',hint:'Cada carbono unido al siguiente, como una fila. Después completa con H.',exp:'CH₃–CH₂–CH₂–CH₃. Su fórmula molecular es C₄H₁₀.'},
+{smi:'CC(C)C',els:['C','H'],t:'Metilpropano',txt:'Otra vez C₄H₁₀, pero con una rama: un carbono central unido a los otros tres.',hint:'Selecciona un carbono y únelo a otros tres carbonos. Después completa con H.',exp:'Misma fórmula que el butano y distinta forma: son isómeros. En orgánica importa cómo están unidos los átomos, no solo cuántos hay.'},
+{smi:'CC=C',els:['C','H'],t:'Propeno',txt:'Tres carbonos, y entre dos de ellos un enlace doble.',hint:'Une C–C–C y toca otra vez una de las parejas para hacerla doble. Después completa con H.',exp:'CH₃–CH=CH₂. Los hidrocarburos con algún enlace doble son los alquenos.'},
+{smi:'C#C',els:['C','H'],t:'Etino',txt:'Dos carbonos con un enlace triple.',hint:'Toca la misma pareja de carbonos tres veces y completa con H.',exp:'CH≡CH, también llamado acetileno. Con un enlace triple son alquinos. Arde muy caliente: se usa para soldar.'},
+{smi:'CCO',els:['C','H','O'],t:'Etanol',txt:'El alcohol: una cadena de dos carbonos con un grupo –OH al final.',hint:'Une C–C–O y completa con H. El oxígeno solo usa un hueco para el carbono; el otro lo llena un hidrógeno.',exp:'CH₃–CH₂–OH. El grupo –OH (hidroxilo) convierte un hidrocarburo en un alcohol.'},
+{smi:'COC',els:['C','H','O'],t:'Dimetil éter',txt:'Los mismos átomos que el etanol (C₂H₆O), pero con el oxígeno en medio de los dos carbonos.',hint:'Une C–O–C y completa con H.',exp:'CH₃–O–CH₃ es un éter, isómero del etanol: mismos átomos y sustancia distinta. A temperatura ambiente es un gas.'},
+{smi:'CC(C)=O',els:['C','H','O'],t:'Acetona',txt:'Tres carbonos y un oxígeno unido al carbono central con enlace doble.',hint:'Une C–C–C y añade un O con enlace doble al carbono del medio. Después completa con H.',exp:'CH₃–CO–CH₃ (propanona). El grupo C=O en mitad de la cadena es una cetona. Es el quitaesmalte.'},
+{smi:'CC(=O)O',els:['C','H','O'],t:'Ácido acético',txt:'El ácido del vinagre: dos carbonos, y el segundo unido a dos oxígenos.',hint:'El segundo carbono lleva un O con enlace doble y otro O con enlace simple. Después completa con H.',exp:'CH₃–COOH. El grupo –COOH (carboxilo) es el de los ácidos orgánicos.'},
+{smi:'CN',els:['C','H','N'],t:'Metilamina',txt:'Un carbono unido a un nitrógeno.',hint:'Une C–N y completa con H. ¿Cuántos huecos le quedan al nitrógeno?',exp:'CH₃–NH₂. Las aminas llevan nitrógeno: el olor a pescado viene de compuestos así.'},
+{smi:'C1=CC=CC=C1',els:['C','H'],t:'Benceno',txt:'El reto final: seis carbonos en anillo, con enlaces simples y dobles alternos.',hint:'Haz una cadena de 6 carbonos y une el último con el primero. Haz dobles los enlaces 1-2, 3-4 y 5-6 y completa con H.',exp:'C₆H₆, el anillo de benceno, base de los compuestos aromáticos. Cada carbono lleva un solo hidrógeno.'}];
+const SERIES=[{name:'Enlaces',list:RETOS},{name:'Química orgánica',list:ORETOS,fill:true,intro:'La química orgánica es la química del carbono: con sus 4 huecos puede unirse a otros carbonos y formar cadenas, ramas y anillos.'}];
+SERIES.forEach(se=>se.list.forEach(r=>{r.id=r.smi?'o:'+r.smi:keyOf(parse(r.f));r.disp=r.smi?ORG_ID[r.id].f:sub(r.f)}));
+const PO={1:[0],2:[-24,24],3:[-38,0,38]};
+let P={done:{},found:{},reto:0,serie:0};
+try{const s=JSON.parse(localStorage.getItem('labEnlaces.v1'));if(s)P=Object.assign(P,s)}catch(e){}
+for(const k of Object.keys(P.done))if(/^\d+$/.test(k)){P.done['0-'+k]=1;delete P.done[k]}
+if(!SERIES[P.serie]||!SERIES[P.serie].list[P.reto]){P.serie=0;P.reto=0}
+P.totals={names:SERIES.map(x=>x.name),series:SERIES.map(x=>x.list.length),found:ALLN};
+const save=()=>{try{localStorage.setItem('labEnlaces.v1',JSON.stringify(P))}catch(e){}};save();
+const cur=()=>SERIES[P.serie].list[P.reto];
+let atoms=[],bonds=[],sel=null,nid=1,mode='retos',won=false,showHint=false,W=800,H=520,z=1;
+const $=id=>document.getElementById(id), S=$('board');
+const byId=id=>atoms.find(a=>a.id===id);
+const sumB=(f)=>bonds.filter(f).reduce((s,b)=>s+b.n,0);
+const shared=id=>sumB(b=>b.t==='cov'&&(b.a===id||b.b===id));
+const recv=id=>sumB(b=>b.t==='ion'&&b.b===id);
+const given=id=>sumB(b=>b.t==='ion'&&b.a===id);
+function holes(a){const t=EL[a.el].t;if(t==='ng')return 0;if(t==='m')return val(a.el)-given(a.id);return cap(a.el)-val(a.el)-shared(a.id)-recv(a.id)}
+const stable=a=>holes(a)===0;
+function comps(){const p={};atoms.forEach(a=>p[a.id]=a.id);const f=x=>p[x]===x?x:(p[x]=f(p[x]));bonds.forEach(b=>p[f(b.a)]=f(b.b));
+  const g={};atoms.forEach(a=>(g[f(a.id)]=g[f(a.id)]||[]).push(a));return Object.values(g)}
+const compOf=id=>comps().find(c=>c.some(a=>a.id===id));
+function hill(c){const ks=Object.keys(c),met=ks.filter(s=>EL[s].t==='m'),rest=ks.filter(s=>EL[s].t!=='m').sort((a,b)=>(a==='C'?-2:a==='H'?-1:0)-(b==='C'?-2:b==='H'?-1:0)||a.localeCompare(b));
+  return sub([...met,...rest].map(s=>s+(c[s]>1?c[s]:'')).join(''))}
+function compSig(g){const heavy=g.filter(a=>a.el!=='H'),ix=new Map(heavy.map((a,i)=>[a.id,i])),nodes=heavy.map(a=>({el:a.el,nb:[],h:0}));
+  for(const b of bonds){if(b.t!=='cov')continue;const ia=ix.get(b.a),ib=ix.get(b.b);
+    if(ia!=null&&ib!=null){nodes[ia].nb.push([ib,b.n]);nodes[ib].nb.push([ia,b.n])}else if(ia!=null&&g.some(a=>a.id===b.b))nodes[ia].h+=b.n;else if(ib!=null&&g.some(a=>a.id===b.a))nodes[ib].h+=b.n}
+  nodes.forEach(n=>n.l=n.el+n.h);return wl(nodes)}
+function identify(g){const c=countOf(g),ion=g.some(a=>EL[a.el].t==='m');
+  if(c.C&&!ion){const o=ORG[compSig(g)];if(o)return o}
+  const k=keyOf(c);if(DICT[k])return DICT[k];return{id:null,f:hill(c),n:null,fam:c.C&&!ion?'orgánico':null}}
+const countOf=g=>{const c={};g.forEach(a=>c[a.el]=(c[a.el]||0)+1);return c};
+const dir=d=>[Math.cos(d*Math.PI/180),Math.sin(d*Math.PI/180)];
+const ang=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;
+function spread(occ,q,base){if(!q)return[];if(!occ.length)return Array.from({length:q},(_,i)=>base+i*360/q);
+  const o=occ.map(x=>((x%360)+360)%360).sort((a,b)=>a-b),gs=o.map((s,i)=>({s,z:(i<o.length-1?o[i+1]:o[0]+360)-s,c:0}));
+  for(let k=0;k<q;k++){let best=gs[0];for(const g of gs)if(g.z/(g.c+2)>best.z/(best.c+2))best=g;best.c++}
+  const out=[];for(const g of gs)for(let j=0;j<g.c;j++)out.push(g.s+g.z*(j+1)/(g.c+1));return out}
+function items(a){const s=a.el,P4=s==='H'?1:4,v=val(s),me=col(s),it=[];
+  for(const b of bonds){let p=null;if(b.t==='cov'&&(b.a===a.id||b.b===a.id))p=byId(b.a===a.id?b.b:b.a);else if(b.t==='ion'&&b.b===a.id)p=byId(b.a);
+    if(!p)continue;const f=ang(a,p);for(const o of PO[Math.min(b.n,3)]||PO[1])it.push({g:f+o,s1:me,s2:col(p.el)})}
+  const q=P4-it.length,r=v-it.length,pairs=Math.max(0,r-q),singles=r-2*pairs,emp=q-pairs-singles;
+  const kinds=[...Array(singles).fill([me,'hole']),...Array(pairs).fill([me,me]),...Array(Math.max(0,emp)).fill(['hole','hole'])];
+  const gs=spread(it.map(x=>x.g),kinds.length,-90);kinds.forEach((k,i)=>it.push({g:gs[i],s1:k[0],s2:k[1]}));return it}
+const dot=(x,y,s)=>s==='hole'?`<circle class="hole" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.2"/>`:`<circle class="e" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.2" fill="${s}"/>`;
+function pair(R,g,s1,s2){const[c,sn]=dir(g),cx=R*c,cy=R*sn,tx=-sn*6.3,ty=c*6.3;return dot(cx+tx,cy+ty,s1)+dot(cx-tx,cy-ty,s2)}
+function atomSVG(a){const E=EL[a.el],ns=E.sh.length,R=shellR(ns),gv=given(a.id),ion=E.t==='m'&&gv===val(a.el);
+  let h=`<g class="atom${sel===a.id?' sel':''}${stable(a)&&(E.t!=='nm'||true)?' ok':''}" data-id="${a.id}" transform="translate(${a.x.toFixed(1)},${a.y.toFixed(1)})"><circle class="hitc" r="${R+10}"/>`;
+  if(sel===a.id)h+=`<circle class="halo" r="${R+9}"/>`;
+  for(let k=0;k<ns-1;k++){const r=shellR(k+1),n=E.sh[k],big=ion&&k===ns-2;h+=`<circle class="${big?'okring':'shell'}" r="${r}"/>`;
+    for(let i=0;i<n;i++){const[c,s]=dir(-90+i*360/n+k*12);h+=`<circle class="${big?'e':'ei'}" cx="${(r*c).toFixed(1)}" cy="${(r*s).toFixed(1)}" r="${big?4:2.8}" fill="${col(a.el)}"/>`}}
+  if(E.t==='m'){if(ion)h+=`<circle class="ghost" r="${R}"/>`;else{const rem=val(a.el)-gv;h+=`<circle class="outer" r="${R}" style="opacity:.6;stroke:var(--soft)"/>`;
+      for(let i=0;i<rem;i++){const[c,s]=dir(-90+i*180);h+=dot(R*c,R*s,col(a.el))}}}
+  else{h+=`<circle class="outer" r="${R}"/>`;for(const it of items(a))h+=pair(R,it.g,it.s1,it.s2)}
+  h+=`<circle class="nuc" r="15" fill="${col(a.el)}"/><text class="sym">${a.el}</text>`;
+  const ch=E.t==='m'?gv:-recv(a.id);
+  if(ch){const[c,s]=dir(-45),x=(R+3)*c,y=(R+3)*s;h+=`<circle class="chg" cx="${x}" cy="${y}" r="11"/><text class="chgt" x="${x}" y="${y}">${Math.abs(ch)>1?Math.abs(ch):''}${ch>0?'+':'−'}</text>`}
+  return h+'</g>'}
+function bondSVG(b,i){const A=byId(b.a),B=byId(b.b),f=ang(A,B),RA=Rof(A),RB=Rof(B);let h='';
+  if(b.t==='cov'){h+=`<line class="hit" data-bond="${i}" x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}"/>`;
+    for(const o of PO[b.n]){const[c1,s1]=dir(f+o),[c2,s2]=dir(f+180-o);h+=`<line class="bl" x1="${(A.x+(RA+9)*c1).toFixed(1)}" y1="${(A.y+(RA+9)*s1).toFixed(1)}" x2="${(B.x+(RB+9)*c2).toFixed(1)}" y2="${(B.y+(RB+9)*s2).toFixed(1)}"/>`}}
+  else{const[c,s]=dir(f),x1=A.x+(RA+6)*c,y1=A.y+(RA+6)*s,x2=B.x-(RB+12)*c,y2=B.y-(RB+12)*s,cl=col(A.el);
+    h+=`<line class="hit" data-bond="${i}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><line class="ionl" stroke="${cl}" x1="${x1}" y1="${y1}" x2="${x2-6*c}" y2="${y2-6*s}"/>`;
+    h+=`<path fill="${cl}" d="M${x2+4*c} ${y2+4*s} L${x2-8*c-6*s} ${y2-8*s+6*c} L${x2-8*c+6*s} ${y2-8*s-6*c}Z"/>`;
+    h+=`<text class="ionlab" fill="${cl}" x="${(x1+x2)/2-14*s}" y="${(y1+y2)/2+14*c}">${b.n} e⁻</text>`}
+  return h}
+function labelsSVG(){let h='';for(const g of comps()){if(g.length<2)continue;
+  const ok=g.every(stable),x0=Math.min(...g.map(a=>a.x-Rof(a))),x1=Math.max(...g.map(a=>a.x+Rof(a))),y0=Math.min(...g.map(a=>a.y-Rof(a))),y1=Math.max(...g.map(a=>a.y+Rof(a)));
+  let txt;if(ok){const f=identify(g);txt=f.n?`${f.f} · ${f.n}${f.fam?' · '+f.fam:''}`:`${f.f} · molécula estable`}
+  else{const hn=g.filter(a=>EL[a.el].t==='nm').reduce((s,a)=>s+holes(a),0),mn=g.filter(a=>EL[a.el].t==='m').reduce((s,a)=>s+holes(a),0);
+    txt=[hn?`${hn} ${hn>1?'huecos':'hueco'} sin rellenar`:'',mn?`${mn} e⁻ por ceder`:''].filter(Boolean).join(' · ')}
+  const w=txt.length*7.4+28;let cx=Math.min(Math.max((x0+x1)/2,w/2+6),W-w/2-6),cy=y1+26;if(cy>H-78)cy=y0-24;
+  h+=`<rect class="pill${ok?' ok':''}" x="${cx-w/2}" y="${cy-15}" width="${w}" height="30" rx="15"/><text class="pillt${ok?' ok':''}" x="${cx}" y="${cy}">${txt}</text>`}return h}
+function draw(){W=S.clientWidth/z;H=S.clientHeight/z;S.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  S.innerHTML=bonds.map(bondSVG).join('')+atoms.map(atomSVG).join('')+labelsSVG();
+  $('empty').style.display=atoms.length?'none':'grid';$('delAtom').disabled=sel==null;
+  const fb=$('fillH');fb.hidden=!(mode==='libre'||SERIES[P.serie].fill);fb.disabled=sel==null||!compOf(sel).some(a=>EL[a.el].t==='nm'&&a.el!=='H'&&holes(a)>0)}
+function say(t,cls=''){const el=$('toast');el.innerHTML=t;el.className=cls}
+function freeSpot(R){const cx=W/2,cy=H/2+20;for(let k=0;k<400;k++){const r=k*6,t=k*0.7,x=cx+r*Math.cos(t),y=cy+r*Math.sin(t)*.8;
+  if(x<R+8||x>W-R-8||y<R+70||y>H-R-60)continue;if(atoms.every(o=>Math.hypot(o.x-x,o.y-y)>R+Rof(o)+30))return[x,y]}return[cx+(Math.random()-.5)*80,cy]}
+function addAtom(s,quiet){const R=shellR(EL[s].sh.length),[x,y]=freeSpot(R);const a={id:nid++,el:s,x,y};atoms.push(a);
+  if(!quiet){sel=null;say(`Has puesto un átomo de ${nm(s)}. ${EL[s].t==='nm'?`Tiene ${holes(a)} ${holes(a)>1?'huecos':'hueco'} en su última capa.`:EL[s].t==='m'?`Tiene ${val(s)} electrón${val(s)>1?'es':''} en su última capa que puede ceder.`:'Su última capa ya está llena.'}`)}
+  return a}
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const posMap=()=>new Map(atoms.map(a=>[a.id,[a.x,a.y]]));
+function snapInstant(A,M,d){let ca=compOf(A.id),cm=compOf(M.id);if(ca.includes(M))return;
+  if(cm.length>ca.length){[A,M]=[M,A];[ca,cm]=[cm,ca]}
+  const others=atoms.filter(x=>!cm.includes(x)),t0=Math.atan2(M.y-A.y,M.x-A.x);let best=null;
+  for(let k=0;k<24&&!best;k++){const t=t0+(k%2?1:-1)*Math.ceil(k/2)*Math.PI/12,dx=A.x+d*Math.cos(t)-M.x,dy=A.y+d*Math.sin(t)-M.y;
+    if(cm.every(m=>{const x=m.x+dx,y=m.y+dy,r=Rof(m);return others.every(o=>Math.hypot(x-o.x,y-o.y)>=r+Rof(o)+12)}))best=[dx,dy]}
+  if(!best)best=[A.x+d*Math.cos(t0)-M.x,A.y+d*Math.sin(t0)-M.y];cm.forEach(m=>{m.x+=best[0];m.y+=best[1]})}
+/* Ordena una molécula: los enlaces actúan como muelles, los átomos se repelen y los pares libres (invisibles) también ocupan sitio */
+function relax(g){const ix=new Map(g.map((a,i)=>[a.id,i])),pts=g.map((a,i)=>({x:a.x+(i%3-1)*1.5,y:a.y+((i+1)%3-1)*1.5,r:Rof(a)})),sp=[];
+  for(const b of bonds){const i=ix.get(b.a),j=ix.get(b.b);if(i==null||j==null)continue;sp.push([i,j,pts[i].r+pts[j].r+(b.t==='cov'?44:48)])}
+  g.forEach((a,i)=>{if(EL[a.el].t!=='nm'||a.el==='H')return;const nb=bonds.filter(b=>b.a===a.id||b.b===a.id);if(!nb.length)return;
+    const q=4-shared(a.id)-recv(a.id);const angs=spread(nb.map(b=>ang(a,byId(b.a===a.id?b.b:b.a))),q,-90);
+    for(const t of angs){const[c,s]=dir(t);pts.push({x:a.x+(pts[i].r+20)*c,y:a.y+(pts[i].r+20)*s,r:16});sp.push([i,pts.length-1,pts[i].r+20])}});
+  const N=pts.length,bset=new Set(sp.map(([i,j])=>Math.min(i,j)+'-'+Math.max(i,j))),cx=g.reduce((s,a)=>s+a.x,0)/g.length,cy=g.reduce((s,a)=>s+a.y,0)/g.length;
+  for(let it=0,T=320;it<T;it++){const k=1-it/T,fx=new Float64Array(N),fy=new Float64Array(N);
+    for(const[i,j,L]of sp){const dx=pts[j].x-pts[i].x,dy=pts[j].y-pts[i].y,d=Math.hypot(dx,dy)||.01,f=.5*(d-L)/d;fx[i]+=dx*f;fy[i]+=dy*f;fx[j]-=dx*f;fy[j]-=dy*f}
+    for(let i=0;i<N;i++)for(let j=i+1;j<N;j++){if(bset.has(i+'-'+j))continue;const dx=pts[j].x-pts[i].x,dy=pts[j].y-pts[i].y,d2=Math.max(dx*dx+dy*dy,1),d=Math.sqrt(d2),f=(pts[i].r+pts[j].r)*900/d2;
+      fx[i]-=dx/d*f;fy[i]-=dy/d*f;fx[j]+=dx/d*f;fy[j]+=dy/d*f}
+    for(let i=0;i<N;i++){const m=Math.hypot(fx[i],fy[i]),cap=14*k+1,s=m>cap?cap/m:1;pts[i].x+=fx[i]*s;pts[i].y+=fy[i]*s}}
+  let nx=0,ny=0;g.forEach((a,i)=>{nx+=pts[i].x;ny+=pts[i].y});nx=cx-nx/g.length;ny=cy-ny/g.length;
+  return new Map(g.map((a,i)=>[a.id,[pts[i].x+nx,pts[i].y+ny]]))}
+function layout(g,before){const tg=relax(g);let xs=[...tg].map(([id,[x,y]])=>{const r=Rof(byId(id));return[x-r,x+r,y-r,y+r]});
+  const x0=Math.min(...xs.map(v=>v[0])),x1=Math.max(...xs.map(v=>v[1])),y0=Math.min(...xs.map(v=>v[2])),y1=Math.max(...xs.map(v=>v[3]));
+  const need=Math.min(S.clientWidth/(x1-x0+40),S.clientHeight/(y1-y0+190));if(need<z){z=Math.max(.4,need);W=S.clientWidth/z;H=S.clientHeight/z}
+  const dx=x0<8?8-x0:x1>W-8?Math.max(8-x0,W-8-x1):0,dy=y0<64?64-y0:y1>H-100?Math.max(64-y0,H-100-y1):0;
+  for(const v of tg.values()){v[0]+=dx;v[1]+=dy}
+  const others=atoms.filter(a=>!tg.has(a.id)),free=(sx,sy)=>[...tg].every(([id,[x,y]])=>{const r=Rof(byId(id));return x+sx-r>4&&x+sx+r<W-4&&y+sy-r>60&&y+sy+r<H-96&&others.every(o=>Math.hypot(x+sx-o.x,y+sy-o.y)>r+Rof(o)+12)});
+  if(others.length&&!free(0,0))for(let k=1;k<160;k++){const t=k*.62,r=12*Math.sqrt(k)*3,sx=r*Math.cos(t),sy=r*Math.sin(t);if(free(sx,sy)){for(const v of tg.values()){v[0]+=sx;v[1]+=sy}break}}
+  const t1=performance.now(),dur=reduce?0:320,from=new Map([...tg.keys()].map(id=>[id,before.get(id)||tg.get(id)]));
+  const step=now=>{const p=dur?Math.min(1,(now-t1)/dur):1,e=1-(1-p)**3;for(const[id,[x,y]]of tg){const a=byId(id);if(!a)continue;const f=from.get(id);a.x=f[0]+(x-f[0])*e;a.y=f[1]+(y-f[1])*e}draw();if(p<1)requestAnimationFrame(step)};
+  step(t1);if(dur)requestAnimationFrame(step)}
+function fillH(){if(sel==null)return;const before=posMap();let n=0;
+  for(const a of compOf(sel)){if(EL[a.el].t!=='nm'||a.el==='H')continue;const k=holes(a);if(!k)continue;
+    const angs=spread(bonds.filter(b=>b.a===a.id||b.b===a.id).map(b=>ang(a,byId(b.a===a.id?b.b:b.a))),k,-90);
+    for(const t of angs){const[c,s]=dir(t),d=Rof(a)+70,h={id:nid++,el:'H',x:a.x+d*c,y:a.y+d*s};atoms.push(h);bonds.push({t:'cov',a:a.id,b:h.id,n:1});n++}}
+  if(!n){say('No quedan huecos que rellenar en esta molécula.','bad');return}
+  layout(compOf(sel),before);say(`Se han añadido ${n} hidrógeno${n>1?'s':''}: cada uno comparte su electrón y rellena un hueco.`);sel=null;after()}
+function tryBond(a,b){const A=EL[a.el],B=EL[b.el];
+  if(A.t==='ng'||B.t==='ng'){say(`El neón ya tiene su última capa llena con 8 electrones. Es un gas noble: no necesita unirse a nadie.`,'bad');return false}
+  if(A.t==='m'&&B.t==='m'){say(`Dos metales no se unen así: los dos quieren soltar electrones y ninguno quiere recogerlos.`,'bad');return false}
+  if(A.t==='m'||B.t==='m'){const m=A.t==='m'?a:b,x=m===a?b:a;
+    if(x.el==='H'){say(`En este laboratorio el hidrógeno solo comparte electrones con otros no metales.`,'bad');return false}
+    if(holes(m)===0){say(`El ${nm(m.el)} ya ha cedido todos los electrones de su última capa. Ahora es un ion estable.`,'bad');return false}
+    if(holes(x)===0){say(`El ${nm(x.el)} ya tiene su capa completa: no le queda ningún hueco para recibir un electrón.`,'bad');return false}
+    let bd=bonds.find(q=>q.t==='ion'&&q.a===m.id&&q.b===x.id);const before=posMap();if(!bd){snapInstant(x,m,Rof(m)+Rof(x)+48);bonds.push(bd={t:'ion',a:m.id,b:x.id,n:0})}bd.n++;layout(compOf(m.id),before);
+    const gv=given(m.id);say(`El ${nm(m.el)} cede un electrón al ${nm(x.el)}. ${holes(m)===0?`Ya no le quedan electrones en esa capa: ahora es un ion con carga ${gv>1?gv:''}+.`:`Todavía le queda ${holes(m)} por ceder.`} ${holes(x)===0?`El ${nm(x.el)} completa su capa y queda con carga ${recv(x.id)>1?recv(x.id):''}−.`:''}`);return true}
+  for(const [p,q] of [[a,b],[b,a]])if(holes(p)===0){say(`El ${nm(p.el)} ya tiene su capa completa (${cap(p.el)} electrones): no le quedan huecos para compartir.`,'bad');return false}
+  let bd=bonds.find(q=>q.t==='cov'&&((q.a===a.id&&q.b===b.id)||(q.a===b.id&&q.b===a.id)));
+  if(bd){if(bd.n>=3){say('Tres pares compartidos es el máximo: un enlace triple.','bad');return false}bd.n++;layout(compOf(a.id),posMap());
+    say(`Ahora comparten ${bd.n} pares de electrones: es un enlace ${bd.n===2?'doble':'triple'}.`);return true}
+  const before=posMap();snapInstant(a,b,Rof(a)+Rof(b)+44);bonds.push({t:'cov',a:a.id,b:b.id,n:1});layout(compOf(a.id),before);
+  say(`El ${nm(a.el)} y el ${nm(b.el)} comparten un par: cada uno pone un electrón y rellena un hueco del otro.`);return true}
+function clickAtom(id){if(sel==null){sel=id}else if(sel===id){sel=null}else{const a=byId(sel),b=byId(id);
+    if(tryBond(a,b)){if(holes(a)===0||EL[a.el].t==='ng')sel=null}else sel=id}
+  after()}
+function clickBond(i){const b=bonds[i];if(!b)return;const A=byId(b.a),B=byId(b.b),before=posMap();if(b.n>1)b.n--;else bonds.splice(i,1);const ga=compOf(A.id);layout(ga,before);if(!ga.includes(B))layout(compOf(B.id),before);
+  say(b.t==='cov'?'Has deshecho un par compartido: cada átomo recupera su electrón y vuelve a tener un hueco.':`El electrón vuelve al ${nm(A.el)}.`);after()}
+function after(){draw();side();check()}
+function check(){for(const g of comps()){if(g.length<2||!g.every(stable))continue;const f=identify(g);
+    if(f.id&&!P.found[f.id]){P.found[f.id]=1;save();if(mode==='libre')say(`¡Nueva sustancia descubierta! ${f.f}: ${f.n}${f.fam?' ('+f.fam+')':''}.`,'win')}
+    if(mode==='retos'&&!won){const r=cur();if(r.smi?f.id===r.id:keyOf(countOf(g))===r.id){won=true;P.done[P.serie+'-'+P.reto]=1;save();say(`¡Conseguido! Has formado ${r.disp}.`,'win')}}}
+  side()}
+function palette(){const els=mode==='retos'?cur().els:ORDER;
+  $('pal').innerHTML=els.map(s=>{const E=EL[s];return `<button class="tile" data-el="${s}" style="--c:${col(s)};--f:var(--cat-${FAM[s]})" aria-label="Añadir ${E.n}"><span class="z">${E.z}</span><span class="dot" title="Color de sus electrones"></span><span class="s">${s}</span><span class="n">${E.n}</span></button>`}).join('')+
+  `<p class="palnote">${mode==='retos'?'Elementos de este reto. El punto es el color de sus electrones.':'El fondo indica la familia, como en Elementario. El punto es el color de sus electrones.'}</p>`}
+function atomCard(a){const E=EL[a.el],v=val(a.el),hl=holes(a);let t=`<h3><span class="badge" style="background:${col(a.el)}">${a.el}</span>${E.n}</h3>
+  <p>Número atómico ${E.z}: tiene ${E.z} protones y ${E.z} electrones.</p><p>Electrones por capa: <span class="shells">${E.sh.join(' · ')}</span></p>`;
+  if(E.t==='ng')t+=`<p>Su última capa ya tiene 8 electrones. Por eso los gases nobles casi nunca se unen a otros átomos.</p><p class="now ok">Completo ✓</p>`;
+  else if(E.t==='m'){const gv=given(a.id);t+=`<p>Es un metal. En su última capa solo tiene ${v} electrón${v>1?'es':''}: le cuesta mucho menos soltarl${v>1?'os':'o'} que conseguir ${8-v} más. Al cederl${v>1?'os':'o'}, la capa anterior (que tiene 8) pasa a ser la última.</p>
+    <p class="now${hl?'':' ok'}">${hl?`Ha cedido ${gv} de ${v}. Toca un no metal para darle un electrón.`:`Ha cedido ${v}: es el ion ${a.el}<sup>${v>1?v:''}+</sup> ✓`}</p>`}
+  else{const fill=cap(a.el)-hl,r=recv(a.id);t+=`<p>${a.el==='H'?`Su única capa se llena con 2 electrones. Tiene 1, así que le queda 1 hueco.`:`En su última capa tiene ${v} electrones. Quiere llegar a 8, así que tiene ${8-v} ${8-v>1?'huecos':'hueco'}: puede formar ${8-v} ${8-v>1?'enlaces':'enlace'}.`}</p>
+    <p class="now${hl?'':' ok'}">${hl?`Ahora: ${fill} de ${cap(a.el)}. ${sel===a.id?'Toca otro átomo para unirlo con este.':''}`:`Ahora: ${fill} de ${cap(a.el)} ✓ capa completa${r?` · es el ion ${a.el}<sup>${r>1?r:''}−</sup>`:''}`}</p>`}
+  return a.el==='C'?t.replace('<p class="now',C_NOTE+'<p class="now'):t}
+const C_NOTE='<p>El carbono puede unirse a otros carbonos formando cadenas, ramas y anillos: es la base de la química orgánica.</p>';
+const HELP=`<h3>Cómo se juega</h3><ol><li>Toca un elemento para ponerlo en la mesa.</li><li>Toca un átomo y luego otro para unirlos.</li><li>Toca la misma pareja otra vez para un enlace doble o triple.</li><li>«Completar con H» rellena con hidrógenos los huecos de la molécula seleccionada.</li><li>Toca una línea de enlace para deshacerla. Arrastra un átomo para mover su molécula.</li></ol>
+<p style="margin:10px 0 0">Los átomos se unen para completar su última capa: 8 electrones (2 en el hidrógeno). Es la <strong>regla del octeto</strong>.</p>`;
+function side(){const a=sel!=null&&byId(sel);$('info').innerHTML=a?atomCard(a):HELP;
+  if(mode==='retos'){const se=SERIES[P.serie],L=se.list,r=cur();
+    $('top').innerHTML=`<div class="card"><div class="seg sm">${SERIES.map((x,i)=>`<button data-serie="${i}" aria-pressed="${i===P.serie}">${x.name}</button>`).join('')}</div>
+    <div class="meta"><span>Reto ${P.reto+1} de ${L.length}</span><div class="dots">${L.map((_,i)=>`<button data-reto="${i}" class="${P.done[P.serie+'-'+i]?'done':''}${i===P.reto?' cur':''}" aria-label="Reto ${i+1}">${i+1}</button>`).join('')}</div></div>
+    ${se.intro&&P.reto===0?`<p class="intro">${se.intro}</p>`:''}<h2>${r.t}: ${r.disp}</h2><p>${r.txt}</p>
+    ${won?`<div class="winbox"><strong>¡Conseguido!</strong><p>${r.exp}</p>${P.reto<L.length-1?'<button class="btn okb" id="next">Siguiente reto</button>':P.serie<SERIES.length-1?`<button class="btn okb" data-serie="${P.serie+1}">Empezar: ${SERIES[P.serie+1].name}</button>`:'<p style="margin:0"><strong style="display:inline;font-size:16px">¡Has superado todos los retos!</strong> Prueba el laboratorio libre.</p>'}</div>`
+      :(showHint?`<p class="hint">${r.hint}</p>`:'<button class="btn" id="hintBtn">Ver pista</button>')}</div>`}
+  else{const inorg=Object.values(DICT),org=Object.values(ORG),got=[...inorg,...org].filter(x=>P.found[x.id]).length;
+    const chips=l=>`<div class="chips">${l.map(x=>`<span class="chip${P.found[x.id]?' got':''}" title="${P.found[x.id]?x.n:'Aún sin descubrir'}">${x.f}${P.found[x.id]?' · '+x.n:''}</span>`).join('')}</div>`;
+    $('top').innerHTML=`<div class="card"><div class="meta"><span>Sustancias descubiertas</span><strong>${got} de ${ALLN}</strong></div>
+    <h2>Laboratorio libre</h2><p>Combina lo que quieras. Cuando formes una sustancia estable conocida, se apuntará aquí.</p>
+    <h4>Compuestos inorgánicos</h4>${chips(inorg)}<h4>Química orgánica</h4>${chips(org)}</div>`}}
+function clearBoard(){atoms=[];bonds=[];sel=null}
+function loadReto(i){P.reto=i;save();won=false;showHint=false;clearBoard();z=1;palette();
+  if(i===0&&P.serie===0){addAtom('H',1);addAtom('H',1)}draw();say(i===0&&P.serie===0?'Aquí tienes dos hidrógenos. Toca uno y después el otro.':SERIES[P.serie].fill?'Mesa limpia. Monta el esqueleto de carbonos y usa «Completar con H».':'Mesa limpia. Pon los átomos que necesites.');side()}
+function setSerie(n){P.serie=n;const L=SERIES[n].list;let i=L.findIndex((_,k)=>!P.done[n+'-'+k]);loadReto(i<0?0:i)}
+function setMode(m){mode=m;$('mRetos').setAttribute('aria-pressed',m==='retos');$('mLibre').setAttribute('aria-pressed',m==='libre');
+  if(m==='retos')loadReto(P.reto);else{clearBoard();z=1;palette();draw();say('Laboratorio libre: prueba combinaciones. ¿Cuántas sustancias puedes descubrir?');side()}}
+$('pal').addEventListener('click',e=>{const t=e.target.closest('[data-el]');if(t){addAtom(t.dataset.el);after()}});
+$('mRetos').onclick=()=>setMode('retos');$('mLibre').onclick=()=>setMode('libre');
+$('clear').onclick=()=>{clearBoard();z=1;say('Mesa vacía.');after()};
+$('delAtom').onclick=()=>{if(sel==null)return;bonds=bonds.filter(b=>b.a!==sel&&b.b!==sel);atoms=atoms.filter(a=>a.id!==sel);sel=null;say('Átomo quitado de la mesa.');after()};
+$('top').addEventListener('click',e=>{const sv=e.target.closest('[data-serie]');if(sv){setSerie(+sv.dataset.serie);return}const d=e.target.closest('[data-reto]');if(d){loadReto(+d.dataset.reto);return}
+  if(e.target.id==='next')loadReto(P.reto+1);if(e.target.id==='hintBtn'){showHint=true;side()}});
+$('fillH').onclick=fillH;
+$('zoomOut').onclick=()=>{z=Math.max(.4,z-.15);draw()};$('zoomIn').onclick=()=>{z=Math.min(1.4,z+.15);draw()};
+let drag=null;
+const pt=e=>{const r=S.getBoundingClientRect();return{x:(e.clientX-r.left)/z,y:(e.clientY-r.top)/z}};
+S.addEventListener('pointerdown',e=>{const g=e.target.closest('[data-id]'),bh=e.target.closest('[data-bond]'),p=pt(e);
+  drag={x0:p.x,y0:p.y,id:g?+g.dataset.id:null,bond:bh?+bh.dataset.bond:null,moved:false};
+  if(drag.id!=null){drag.comp=compOf(drag.id);drag.start=drag.comp.map(a=>[a.x,a.y])}S.setPointerCapture(e.pointerId)});
+S.addEventListener('pointermove',e=>{if(!drag)return;const p=pt(e);let dx=p.x-drag.x0,dy=p.y-drag.y0;
+  if(!drag.moved&&Math.hypot(dx,dy)<6)return;drag.moved=true;if(!drag.comp)return;
+  const c=drag.comp,st=drag.start,x0=Math.min(...c.map((a,i)=>st[i][0]-Rof(a))),x1=Math.max(...c.map((a,i)=>st[i][0]+Rof(a))),y0=Math.min(...c.map((a,i)=>st[i][1]-Rof(a))),y1=Math.max(...c.map((a,i)=>st[i][1]+Rof(a)));
+  dx=Math.max(4-x0,Math.min(W-4-x1,dx));dy=Math.max(4-y0,Math.min(H-4-y1,dy));c.forEach((a,i)=>{a.x=st[i][0]+dx;a.y=st[i][1]+dy});draw()});
+const end=()=>{if(!drag)return;const d=drag;drag=null;if(d.moved)return;
+  if(d.id!=null)clickAtom(d.id);else if(d.bond!=null)clickBond(d.bond);else if(sel!=null){sel=null;after()}};
+S.addEventListener('pointerup',end);S.addEventListener('pointercancel',()=>{drag=null});
+const fit=()=>{W=S.clientWidth/z;H=S.clientHeight/z;for(const c of comps()){const x0=Math.min(...c.map(a=>a.x-Rof(a))),x1=Math.max(...c.map(a=>a.x+Rof(a))),y0=Math.min(...c.map(a=>a.y-Rof(a))),y1=Math.max(...c.map(a=>a.y+Rof(a)));
+  const dx=x1>W-4?W-4-x1:0,dy=y1>H-50?H-50-y1:0;c.forEach(a=>{a.x+=Math.max(dx,4-x0);a.y+=Math.max(dy,60-y0)})}draw()};
+const ro=new ResizeObserver(fit);ro.observe(S);
+setMode('retos');
+}
+</script>
+</body>
+</html>

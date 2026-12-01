@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elementario · Practicamos</title>
+<link rel="stylesheet" href="../css/estilo.css">
+<style>
+.page{max-width:1240px;margin:0 auto;padding:24px max(2vw,16px) 56px}
+.intro{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
+.intro p{margin:0 0 12px;max-width:62ch;color:var(--soft)}
+.stat{flex:0 1 380px;display:flex;flex-direction:column;gap:8px}
+.statrow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.count{font:600 20px Fredoka,sans-serif;font-variant-numeric:tabular-nums}
+.meter i{background:linear-gradient(90deg,var(--band),var(--ok))}
+.celebration{display:none;padding:12px 16px;border-radius:12px;border:2px solid var(--ok);color:var(--ok);font-weight:800}
+.celebration.show{display:block}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0 0 16px;padding:12px 16px;background:var(--panel);border-radius:14px}
+.legend-item{display:flex;align-items:center;gap:7px;font-size:14px;color:var(--soft)}
+.legend-swatch{width:14px;height:14px;border-radius:4px;background:var(--sc);flex:none}
+.scroll-hint{display:none;font-size:14px;color:var(--soft);margin:0 0 8px}
+.table-scroll{overflow-x:auto;padding:4px 2px 8px}
+.ptable,.fblock{display:grid;grid-template-columns:repeat(18,minmax(58px,1fr));gap:5px;min-width:1120px}
+.fblock{margin-top:16px}
+.fblock-label{grid-column:1/span 3;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;font-size:13px;font-weight:700;color:var(--soft)}
+.cell{position:relative;grid-row:var(--r);grid-column:var(--c);border-radius:10px;border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow);padding:5px 5px 6px;min-height:86px;display:flex;flex-direction:column;gap:3px;cursor:pointer}
+.cell:hover{border-color:var(--band)}
+.cell.hidden-for-popup{visibility:hidden}
+.cell .z{font:600 11px Nunito,sans-serif;color:var(--faint);font-variant-numeric:tabular-nums}
+.hint-lines{flex:1;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.hint-lines span{display:block;height:7px;border-radius:4px;background:var(--surface-2);border:1px dashed var(--line)}
+.hint-lines span:last-child{width:70%}
+.hint-lines.short{justify-content:flex-end}
+.given-sym{flex:1;display:flex;align-items:center;justify-content:center;font:600 21px Fredoka,sans-serif;color:var(--soft)}
+.given-name{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;font:800 11px/1.2 Nunito,sans-serif;color:var(--soft)}
+.cell.solved{background:var(--fill);border-color:rgba(0,0,0,.12);cursor:default;justify-content:space-between;color:var(--cat-ink)}
+.cell.solved:hover{border-color:rgba(0,0,0,.12)}
+.cell.solved .z{color:rgba(21,27,54,.6)}
+.sym-big{font:700 23px/1 Fredoka,sans-serif;text-align:center;margin-top:2px}
+.nm{font:800 10px/1.2 Nunito,sans-serif;text-align:center}
+.mass{align-self:flex-end;font-size:10px;color:rgba(21,27,54,.65);font-variant-numeric:tabular-nums}
+.cell.placeholder{align-items:center;justify-content:center;text-align:center;border-style:dashed;color:var(--cat-ink);font:600 13px Fredoka,sans-serif;line-height:1.3}
+.cell.placeholder span{display:block;font:600 11px Nunito,sans-serif}
+@keyframes shake{10%,90%{transform:translateX(-1px)}20%,80%{transform:translateX(2px)}30%,50%,70%{transform:translateX(-4px)}40%,60%{transform:translateX(4px)}}
+.popup-backdrop{position:fixed;inset:0;background:rgba(10,13,22,.5);display:flex;align-items:flex-start;justify-content:center;padding:min(18vh,140px) 16px 16px;z-index:80;opacity:0;transition:opacity .2s ease}
+.popup-backdrop.show{opacity:1}
+.popup-cell{width:min(100%,340px);background:var(--surface);border:2px solid var(--line);border-radius:18px;box-shadow:0 30px 60px -20px rgba(21,27,54,.45);padding:20px;display:flex;flex-direction:column;gap:14px}
+.popup-cell.wrong{animation:shake .5s ease;border-color:var(--bad)}
+.popup-top{display:flex;align-items:center;justify-content:space-between}
+.popup-z{font:600 17px Fredoka,sans-serif;color:var(--soft)}
+.popup-close{width:44px;height:44px;border-radius:50%;flex:none;border:2px solid var(--line);background:var(--surface-2);color:var(--soft);font-size:20px;line-height:1;cursor:pointer}
+.popup-close:hover{background:var(--bad);color:#fff;border-color:var(--bad)}
+.popup-given{background:var(--surface-2);border-radius:12px;padding:12px;text-align:center}
+.popup-given-label,.popup-field span{display:block;font-size:13px;font-weight:800;color:var(--soft);margin-bottom:4px}
+.popup-given-value{display:block;font-family:Fredoka,sans-serif;font-weight:600}
+.popup-given-value.sym{font-size:34px}
+.popup-given-value.name{font-size:22px}
+.popup-hint{align-self:flex-start;max-height:0;opacity:0;overflow:hidden;padding:0 12px;border-radius:999px;margin:-4px 0 0;font-size:14px;font-weight:800;color:var(--cat-ink);transition:max-height .25s,opacity .25s,padding .25s,margin .25s}
+.popup-hint.show{max-height:40px;opacity:1;padding:7px 12px;margin:0}
+.popup-form{display:flex;flex-direction:column;gap:12px}
+.popup-field input{width:100%;font:600 17px Nunito,sans-serif;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:10px 13px}
+.popup-field.sym-field input{font:600 26px Fredoka,sans-serif;text-align:center}
+.popup-field input:focus{outline:none;border-color:var(--band)}
+.foot{margin-top:28px;color:var(--soft);font-size:14px}
+@media(max-width:760px){.scroll-hint{display:block}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../index.html"><b>Practica</b>mos</a>
+  <div class="crumb"><h1>Elementario</h1><p>La tabla periódica, casilla a casilla.</p></div>
+  <a class="back" href="../index.html">← Inicio</a>
+</header>
+<div class="page">
+  <div class="intro">
+    <div>
+      <p>Elige un modo y toca una casilla para escribir sus datos. Si aciertas, se colorea con su familia; si fallas, puedes volver a intentarlo.</p>
+      <div class="seg" id="modeSwitcher" role="tablist" aria-label="Modo de juego">
+        <button type="button" data-mode="s2n" role="tab">Símbolo → Nombre</button>
+        <button type="button" data-mode="n2s" role="tab">Nombre → Símbolo</button>
+        <button type="button" data-mode="both" role="tab">Símbolo + Nombre</button>
+      </div>
+    </div>
+    <div class="stat">
+      <div class="statrow"><span class="count" id="statCount">0 / 118 elementos</span><button class="btn" id="resetBtn" type="button">Reiniciar este modo</button></div>
+      <div class="meter"><i id="progressFill" style="width:0"></i></div>
+      <div class="celebration" id="celebration"></div>
+    </div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <p class="scroll-hint">Desliza hacia los lados para ver la tabla completa →</p>
+  <div class="table-scroll">
+    <div class="ptable" id="ptable"></div>
+    <div class="fblock" id="fblock">
+      <div class="fblock-label" style="grid-row:1">Lantánidos</div>
+      <div class="fblock-label" style="grid-row:2">Actínidos</div>
+    </div>
+  </div>
+  <p class="foot">El progreso de cada modo se guarda por separado en este navegador.</p>
+</div>
+<script>
+{
+const CATS={alkali:'Metales alcalinos',alkaline:'Alcalinotérreos',transition:'Metales de transición',posttrans:'Metales del bloque p',metalloid:'Metaloides',nonmetal:'No metales',halogen:'Halógenos',noble:'Gases nobles',lanthanide:'Lantánidos',actinide:'Actínidos'};
+const MODES={s2n:'Símbolo → Nombre',n2s:'Nombre → Símbolo',both:'Símbolo + Nombre'};
+const cv=c=>`var(--cat-${c})`;
+// z, símbolo, nombre, nombres alternativos, masa, familia, fila, columna
+const ELEMENTS=[
+[1,"H","Hidrógeno",null,"1.008","nonmetal",1,1],[2,"He","Helio",null,"4.003","noble",1,18],[3,"Li","Litio",null,"6.94","alkali",2,1],[4,"Be","Berilio",null,"9.012","alkaline",2,2],
+[5,"B","Boro",null,"10.81","metalloid",2,13],[6,"C","Carbono",null,"12.011","nonmetal",2,14],[7,"N","Nitrógeno",null,"14.007","nonmetal",2,15],[8,"O","Oxígeno",null,"15.999","nonmetal",2,16],
+[9,"F","Flúor",null,"18.998","halogen",2,17],[10,"Ne","Neón",null,"20.180","noble",2,18],[11,"Na","Sodio",null,"22.990","alkali",3,1],[12,"Mg","Magnesio",null,"24.305","alkaline",3,2],
+[13,"Al","Aluminio",null,"26.982","posttrans",3,13],[14,"Si","Silicio",null,"28.085","metalloid",3,14],[15,"P","Fósforo",null,"30.974","nonmetal",3,15],[16,"S","Azufre",null,"32.06","nonmetal",3,16],
+[17,"Cl","Cloro",null,"35.45","halogen",3,17],[18,"Ar","Argón",null,"39.948","noble",3,18],[19,"K","Potasio",null,"39.098","alkali",4,1],[20,"Ca","Calcio",null,"40.078","alkaline",4,2],
+[21,"Sc","Escandio",null,"44.956","transition",4,3],[22,"Ti","Titanio",null,"47.867","transition",4,4],[23,"V","Vanadio",null,"50.942","transition",4,5],[24,"Cr","Cromo",null,"51.996","transition",4,6],
+[25,"Mn","Manganeso",null,"54.938","transition",4,7],[26,"Fe","Hierro",null,"55.845","transition",4,8],[27,"Co","Cobalto",null,"58.933","transition",4,9],[28,"Ni","Níquel",null,"58.693","transition",4,10],
+[29,"Cu","Cobre",null,"63.546","transition",4,11],[30,"Zn","Zinc",["cinc"],"65.38","transition",4,12],[31,"Ga","Galio",null,"69.723","posttrans",4,13],[32,"Ge","Germanio",null,"72.630","metalloid",4,14],
+[33,"As","Arsénico",null,"74.922","metalloid",4,15],[34,"Se","Selenio",null,"78.971","nonmetal",4,16],[35,"Br","Bromo",null,"79.904","halogen",4,17],[36,"Kr","Kriptón",["criptón"],"83.798","noble",4,18],
+[37,"Rb","Rubidio",null,"85.468","alkali",5,1],[38,"Sr","Estroncio",null,"87.62","alkaline",5,2],[39,"Y","Itrio",null,"88.906","transition",5,3],[40,"Zr","Circonio",["zirconio"],"91.224","transition",5,4],
+[41,"Nb","Niobio",null,"92.906","transition",5,5],[42,"Mo","Molibdeno",null,"95.95","transition",5,6],[43,"Tc","Tecnecio",null,"[98]","transition",5,7],[44,"Ru","Rutenio",null,"101.07","transition",5,8],
+[45,"Rh","Rodio",null,"102.906","transition",5,9],[46,"Pd","Paladio",null,"106.42","transition",5,10],[47,"Ag","Plata",null,"107.868","transition",5,11],[48,"Cd","Cadmio",null,"112.414","transition",5,12],
+[49,"In","Indio",null,"114.818","posttrans",5,13],[50,"Sn","Estaño",null,"118.710","posttrans",5,14],[51,"Sb","Antimonio",null,"121.760","metalloid",5,15],[52,"Te","Telurio",null,"127.60","metalloid",5,16],
+[53,"I","Yodo",["iodo"],"126.904","halogen",5,17],[54,"Xe","Xenón",null,"131.293","noble",5,18],[55,"Cs","Cesio",null,"132.905","alkali",6,1],[56,"Ba","Bario",null,"137.327","alkaline",6,2],
+[72,"Hf","Hafnio",null,"178.49","transition",6,4],[73,"Ta","Tantalio",null,"180.948","transition",6,5],[74,"W","Wolframio",["tungsteno"],"183.84","transition",6,6],[75,"Re","Renio",null,"186.207","transition",6,7],
+[76,"Os","Osmio",null,"190.23","transition",6,8],[77,"Ir","Iridio",null,"192.217","transition",6,9],[78,"Pt","Platino",null,"195.085","transition",6,10],[79,"Au","Oro",null,"196.967","transition",6,11],
+[80,"Hg","Mercurio",null,"200.592","transition",6,12],[81,"Tl","Talio",null,"204.38","posttrans",6,13],[82,"Pb","Plomo",null,"207.2","posttrans",6,14],[83,"Bi","Bismuto",null,"208.980","posttrans",6,15],
+[84,"Po","Polonio",null,"[209]","metalloid",6,16],[85,"At","Astato",null,"[210]","halogen",6,17],[86,"Rn","Radón",null,"[222]","noble",6,18],[87,"Fr","Francio",null,"[223]","alkali",7,1],
+[88,"Ra","Radio",null,"[226]","alkaline",7,2],[104,"Rf","Rutherfordio",null,"[267]","transition",7,4],[105,"Db","Dubnio",null,"[268]","transition",7,5],[106,"Sg","Seaborgio",null,"[269]","transition",7,6],
+[107,"Bh","Bohrio",null,"[270]","transition",7,7],[108,"Hs","Hasio",null,"[269]","transition",7,8],[109,"Mt","Meitnerio",null,"[278]","transition",7,9],[110,"Ds","Darmstatio",null,"[281]","transition",7,10],
+[111,"Rg","Roentgenio",null,"[282]","transition",7,11],[112,"Cn","Copernicio",null,"[285]","transition",7,12],[113,"Nh","Nihonio",null,"[286]","posttrans",7,13],[114,"Fl","Flerovio",null,"[289]","posttrans",7,14],
+[115,"Mc","Moscovio",null,"[290]","posttrans",7,15],[116,"Lv","Livermorio",null,"[293]","posttrans",7,16],[117,"Ts","Teneso",null,"[294]","halogen",7,17],[118,"Og","Oganesón",null,"[294]","noble",7,18],
+[57,"La","Lantano",null,"138.905","lanthanide",9,4],[58,"Ce","Cerio",null,"140.116","lanthanide",9,5],[59,"Pr","Praseodimio",null,"140.908","lanthanide",9,6],[60,"Nd","Neodimio",null,"144.242","lanthanide",9,7],
+[61,"Pm","Prometio",null,"[145]","lanthanide",9,8],[62,"Sm","Samario",null,"150.36","lanthanide",9,9],[63,"Eu","Europio",null,"151.964","lanthanide",9,10],[64,"Gd","Gadolinio",null,"157.25","lanthanide",9,11],
+[65,"Tb","Terbio",null,"158.925","lanthanide",9,12],[66,"Dy","Disprosio",null,"162.500","lanthanide",9,13],[67,"Ho","Holmio",null,"164.930","lanthanide",9,14],[68,"Er","Erbio",null,"167.259","lanthanide",9,15],
+[69,"Tm","Tulio",null,"168.934","lanthanide",9,16],[70,"Yb","Iterbio",null,"173.045","lanthanide",9,17],[71,"Lu","Lutecio",null,"174.967","lanthanide",9,18],
+[89,"Ac","Actinio",null,"[227]","actinide",10,4],[90,"Th","Torio",null,"232.038","actinide",10,5],[91,"Pa","Protactinio",null,"231.036","actinide",10,6],[92,"U","Uranio",null,"238.029","actinide",10,7],
+[93,"Np","Neptunio",null,"[237]","actinide",10,8],[94,"Pu","Plutonio",null,"[244]","actinide",10,9],[95,"Am","Americio",null,"[243]","actinide",10,10],[96,"Cm","Curio",null,"[247]","actinide",10,11],
+[97,"Bk","Berkelio",null,"[247]","actinide",10,12],[98,"Cf","Californio",null,"[251]","actinide",10,13],[99,"Es","Einstenio",null,"[252]","actinide",10,14],[100,"Fm","Fermio",null,"[257]","actinide",10,15],
+[101,"Md","Mendelevio",null,"[258]","actinide",10,16],[102,"No","Nobelio",null,"[259]","actinide",10,17],[103,"Lr","Lawrencio",null,"[266]","actinide",10,18]
+].map(e=>({z:e[0],sym:e[1],name:e[2],alt:e[3]||[],mass:e[4],cat:e[5],r:e[6],c:e[7]}));
+const norm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim().replace(/\s+/g,' ');
+const KEY=m=>'elementario-progreso-'+m+'-v2';
+function load(m){try{return JSON.parse(localStorage.getItem(KEY(m)))||{}}catch(e){return{}}}
+function save(m,p){try{localStorage.setItem(KEY(m),JSON.stringify(p))}catch(e){}}
+let mode='both';try{mode=localStorage.getItem('elementario-modo-v1')||'both'}catch(e){}
+const byMode={s2n:load('s2n'),n2s:load('n2s'),both:load('both')};
+let progress=byMode[mode];
+const $=id=>document.getElementById(id),TOTAL=ELEMENTS.length,ptable=$('ptable'),fblock=$('fblock');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const modeButtons=[...document.querySelectorAll('#modeSwitcher button')];
+$('legend').innerHTML=Object.keys(CATS).map(k=>`<div class="legend-item"><span class="legend-swatch" style="--sc:${cv(k)}"></span>${CATS[k]}</div>`).join('');
+const solvedHTML=el=>`<div class="z">${el.z}</div><div class="sym-big">${el.sym}</div><div class="nm">${el.name}</div><div class="mass">${el.mass}</div>`;
+function setSolved(div,el){div.className='cell solved';div.removeAttribute('tabindex');div.removeAttribute('role');div.style.setProperty('--fill',cv(el.cat));div.title=CATS[el.cat];div.innerHTML=solvedHTML(el)}
+function buildCell(el){const div=document.createElement('div');div.className='cell';div.style.setProperty('--r',el.r);div.style.setProperty('--c',el.c);
+  if(progress[el.z]){setSolved(div,el);return div}
+  div.tabIndex=0;div.setAttribute('role','button');
+  if(mode==='s2n'){div.innerHTML=`<div class="z">${el.z}</div><div class="given-sym">${el.sym}</div><div class="hint-lines short" aria-hidden="true"><span></span></div>`;div.setAttribute('aria-label',`Símbolo ${el.sym}: escribe su nombre`)}
+  else if(mode==='n2s'){div.innerHTML=`<div class="z">${el.z}</div><div class="given-name">${el.name}</div><div class="hint-lines short" aria-hidden="true"><span></span></div>`;div.setAttribute('aria-label',`${el.name}: escribe su símbolo`)}
+  else{div.innerHTML=`<div class="z">${el.z}</div><div class="hint-lines" aria-hidden="true"><span></span><span></span></div>`;div.setAttribute('aria-label',`Elemento número ${el.z}: escribe su símbolo y su nombre`)}
+  div.addEventListener('click',()=>openPopup(el,div));
+  div.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();openPopup(el,div)}});
+  return div}
+let active=false;
+function openPopup(el,cell){if(active)return;active=true;const m=mode,start=cell.getBoundingClientRect();cell.classList.add('hidden-for-popup');document.body.style.overflow='hidden';
+  const bd=document.createElement('div');bd.className='popup-backdrop';
+  const given=m==='s2n'?`<div class="popup-given"><span class="popup-given-label">Símbolo</span><span class="popup-given-value sym">${el.sym}</span></div>`:m==='n2s'?`<div class="popup-given"><span class="popup-given-label">Nombre</span><span class="popup-given-value name">${el.name}</span></div>`:'';
+  const fields=(m!=='s2n'?'<label class="popup-field sym-field"><span>Símbolo</span><input type="text" maxlength="2" autocapitalize="off" spellcheck="false"></label>':'')+(m!=='n2s'?'<label class="popup-field name-field"><span>Nombre</span><input type="text" maxlength="26" autocapitalize="off" spellcheck="false"></label>':'');
+  const pc=document.createElement('div');pc.className='popup-cell';
+  pc.innerHTML=`<div class="popup-top"><span class="popup-z">Elemento nº ${el.z}</span><button type="button" class="popup-close" aria-label="Cerrar">×</button></div>${given}<div class="popup-hint"></div><form class="popup-form" autocomplete="off">${fields}<button type="submit" class="btn main">Comprobar</button></form>`;
+  bd.appendChild(pc);document.body.appendChild(bd);
+  const hint=pc.querySelector('.popup-hint');hint.style.background=cv(el.cat);hint.textContent='Pista: '+CATS[el.cat];
+  const fin=pc.getBoundingClientRect();
+  if(!reduced){const dx=start.left+start.width/2-(fin.left+fin.width/2),dy=start.top+start.height/2-(fin.top+fin.height/2);
+    pc.style.transition='none';pc.style.transform=`translate(${dx}px,${dy}px) scale(${start.width/fin.width},${start.height/fin.height})`;pc.style.opacity='.5';
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{bd.classList.add('show');pc.style.transition='transform .32s cubic-bezier(.22,.8,.2,1),opacity .2s ease';pc.style.transform='';pc.style.opacity='1'}))}
+  else bd.classList.add('show');
+  const symI=pc.querySelector('.sym-field input'),nameI=pc.querySelector('.name-field input'),first=symI||nameI;
+  if(symI&&nameI)symI.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();nameI.focus()}});
+  pc.querySelector('form').addEventListener('submit',ev=>{ev.preventDefault();const sv=symI?symI.value:'',nv=nameI?nameI.value:'';
+    if(symI&&!sv.trim()){symI.focus();return}if(nameI&&!nv.trim()){nameI.focus();return}
+    const okS=!symI||norm(sv)===norm(el.sym),okN=!nameI||norm(nv)===norm(el.name)||el.alt.some(a=>norm(a)===norm(nv));
+    if(okS&&okN){progress[el.z]=true;save(mode,progress);setSolved(cell,el);stats();close(true)}
+    else{hint.classList.add('show');pc.classList.remove('wrong');void pc.offsetWidth;pc.classList.add('wrong');if(symI)symI.value='';if(nameI)nameI.value='';setTimeout(()=>{pc.classList.remove('wrong');first.focus()},500)}});
+  pc.querySelector('.popup-close').addEventListener('click',()=>close(false));
+  bd.addEventListener('click',ev=>{if(ev.target===bd)close(false)});
+  const onKey=ev=>{if(ev.key==='Escape')close(false)};document.addEventListener('keydown',onKey);
+  function close(solved){document.removeEventListener('keydown',onKey);bd.classList.remove('show');
+    const finish=()=>{bd.remove();cell.classList.remove('hidden-for-popup');document.body.style.overflow='';active=false;if(!solved)cell.focus()};
+    if(reduced){finish();return}
+    const t=cell.getBoundingClientRect(),f=pc.getBoundingClientRect();
+    pc.style.transition='transform .26s ease,opacity .22s ease';pc.style.transform=`translate(${t.left+t.width/2-(f.left+f.width/2)}px,${t.top+t.height/2-(f.top+f.height/2)}px) scale(${t.width/f.width},${t.height/f.height})`;pc.style.opacity='0';setTimeout(finish,260)}
+  setTimeout(()=>first.focus(),60)}
+function stats(){const n=Object.keys(progress).length;$('statCount').textContent=`${n} / ${TOTAL} elementos`;$('progressFill').style.width=(n/TOTAL*100)+'%';
+  const c=$('celebration');if(n>=TOTAL){c.textContent=`¡Enhorabuena! Has completado los ${TOTAL} elementos en el modo ${MODES[mode]}.`;c.classList.add('show')}else c.classList.remove('show')}
+function placeholder(label,sub,r,c,cat){const d=document.createElement('div');d.className='cell placeholder';d.style.setProperty('--r',r);d.style.setProperty('--c',c);d.style.background=cv(cat);d.innerHTML=`${label}<span>${sub}</span>`;
+  d.addEventListener('click',()=>fblock.scrollIntoView({behavior:reduced?'auto':'smooth',block:'center'}));return d}
+function render(){ptable.innerHTML='';fblock.querySelectorAll('.cell').forEach(n=>n.remove());
+  for(const el of ELEMENTS)(el.r<=7?ptable:fblock).appendChild(buildCell(el));
+  ptable.appendChild(placeholder('57–71','La–Lu',6,3,'lanthanide'));ptable.appendChild(placeholder('89–103','Ac–Lr',7,3,'actinide'));stats()}
+function setMode(m){mode=m;progress=byMode[m];modeButtons.forEach(b=>b.classList.toggle('active',b.dataset.mode===m));try{localStorage.setItem('elementario-modo-v1',m)}catch(e){}render()}
+modeButtons.forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
+let armed=false,timer=null;const rb=$('resetBtn');
+const disarm=()=>{armed=false;rb.textContent='Reiniciar este modo';rb.classList.remove('danger')};
+rb.addEventListener('click',()=>{if(!armed){armed=true;rb.textContent='Sí, borrar este modo';rb.classList.add('danger');timer=setTimeout(disarm,3000)}
+  else{clearTimeout(timer);disarm();byMode[mode]={};progress=byMode[mode];save(mode,progress);render()}});
+setMode(mode);
+}
+</script>
+</body>
+</html>

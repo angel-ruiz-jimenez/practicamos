@@ -1,0 +1,60 @@
+/* Practicamos · estilo común para la home y todos los ejercicios
+   Fuentes: Fredoka (títulos, marca, símbolos) + Nunito (texto)
+   Colores: banda cobalto, papel blanco cuadriculado, coral para selección, verde para "conseguido" */
+@import url("https://fonts.googleapis.com/css2?family=Fredoka:wght@300;500;600;700&family=Nunito:wght@400;600;800&display=swap");
+
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1326);--ink:light-dark(#151b36,#eef1fb);--soft:light-dark(#555d7c,#a9b1cf);--faint:light-dark(#8a91ab,#6f7791);
+--band:light-dark(#2340d8,#1c2fa0);--panel:light-dark(#f2f4ff,#161d3a);--surface:light-dark(#ffffff,#161d3a);--surface-2:light-dark(#eef1fd,#202a52);
+--line:light-dark(#d6dbf0,#2b3563);--paper:light-dark(#fcfdff,#111832);--grid:light-dark(#e8ecfa,#1a2246);
+--ok:light-dark(#128a43,#3ddc84);--bad:light-dark(#e5484d,#ff8388);--bad-bg:light-dark(#fbd3d4,#3b2027);
+--hole:light-dark(#d99a00,#ffd23f);--holefill:light-dark(#fff4cc,#3a3210);--sel:#ff5a5f;
+--shadow:0 1px 2px rgba(21,27,54,.06),0 10px 22px -14px rgba(21,27,54,.25);
+/* familias de la tabla periódica (fondos pastel, siempre con texto oscuro) */
+--cat-alkali:#f7c9c6;--cat-alkaline:#f8dcc0;--cat-transition:#f3e7b8;--cat-posttrans:#cfe8c6;--cat-metalloid:#bee7dc;
+--cat-nonmetal:#bfe0e8;--cat-halogen:#c9d8f1;--cat-noble:#d6ccef;--cat-lanthanide:#e9c8ec;--cat-actinide:#f1c7da;--cat-ink:#151b36}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+.paper{background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--sel);outline-offset:2px}
+
+/* barra superior común */
+.topbar{background:var(--band);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:10px max(2vw,16px);min-height:64px}
+.brand{font:300 26px/1 Fredoka,system-ui,sans-serif;color:#fff;text-decoration:none;letter-spacing:-.01em;white-space:nowrap}
+.brand b{font-weight:700}
+a.brand:hover{opacity:.85}
+.crumb{display:flex;align-items:center;gap:12px;flex:1 1 auto}
+.crumb::before{content:"";width:1px;height:28px;background:rgba(255,255,255,.35)}
+.crumb h1{font:600 clamp(20px,2.4vw,26px)/1.1 Fredoka,sans-serif;margin:0}
+.crumb p{margin:0;opacity:.88;font-size:15px}
+.back{color:#fff;text-decoration:none;font-weight:700;border:2px solid rgba(255,255,255,.4);border-radius:999px;padding:8px 16px;min-height:44px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.back:hover{background:rgba(255,255,255,.14)}
+
+/* pestañas sobre la banda azul */
+.tabs{display:flex;gap:6px;background:rgba(255,255,255,.14);padding:4px;border-radius:999px}
+.tabs button{font:600 16px Fredoka,sans-serif;border:0;border-radius:999px;padding:9px 18px;min-height:44px;background:transparent;color:#fff;cursor:pointer}
+.tabs button[aria-pressed=true]{background:#fff;color:var(--band)}
+
+/* selector de modo sobre el papel */
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:600 15px Fredoka,sans-serif;min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid var(--line);background:var(--surface);color:var(--soft);cursor:pointer}
+.seg button:hover{border-color:var(--band);color:var(--ink)}
+.seg button.active,.seg button[aria-pressed=true]{background:var(--band);border-color:var(--band);color:#fff}
+
+/* botones y tarjetas */
+.btn{font:600 15px Nunito,sans-serif;min-height:44px;padding:8px 16px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn:hover{border-color:var(--soft)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.main{background:var(--band);border-color:var(--band);color:#fff}
+.btn.okb{background:var(--ok);border-color:var(--ok);color:var(--bg)}
+.btn.danger{border-color:var(--bad);background:var(--bad);color:#fff}
+.card{background:var(--panel);border-radius:16px;padding:16px 18px}
+.card h2{font:600 23px/1.1 Fredoka,sans-serif;margin:4px 0 8px}
+.card h3{font:600 20px/1.1 Fredoka,sans-serif;margin:0 0 8px}
+.meter{height:10px;border-radius:6px;background:var(--surface-2);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ok);border-radius:6px;transition:width .4s ease}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media(max-width:600px){.crumb p{display:none}.brand{font-size:22px}}

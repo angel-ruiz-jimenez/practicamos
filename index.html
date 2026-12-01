@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practicamos</title>
+<link rel="stylesheet" href="css/estilo.css">
+<style>
+.home-top{display:block;padding-inline:max(5vw,16px)}
+.hero{background:var(--band);color:#fff;padding:8px max(5vw,16px) 40px}
+.hero h1{font:600 clamp(32px,4.4vw,48px)/1.05 Fredoka,sans-serif;margin:8px 0 8px;letter-spacing:-.02em;text-wrap:balance}
+.hero p{margin:0;max-width:58ch;opacity:.9;font-size:17px}
+.wrap{max-width:1240px;margin:0 auto}
+main{padding:32px max(5vw,16px) 56px}
+.subject{margin-bottom:36px}
+.subject h2{font:600 24px/1.1 Fredoka,sans-serif;margin:0 0 14px;display:flex;align-items:baseline;gap:10px}
+.subject h2 small{font:600 15px Nunito,sans-serif;color:var(--soft)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:18px}
+.ex{display:flex;flex-direction:column;background:var(--panel);border-radius:20px;overflow:hidden;color:inherit;text-decoration:none;border:2px solid transparent}
+.ex:hover{border-color:var(--band)}
+.ex .pic{height:170px;display:block;border-bottom:1px solid var(--line)}
+.ex .pic svg{width:100%;height:100%;display:block}
+.ex .body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:10px;flex:1}
+.ex h3{font:600 24px/1.1 Fredoka,sans-serif;margin:0}
+.ex p{margin:0;color:var(--soft)}
+.prog{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 10px;align-items:center;font-size:14px}
+.prog b{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.go{margin-top:auto;align-self:flex-start;font:600 16px Fredoka,sans-serif;background:var(--band);color:#fff;border-radius:12px;padding:10px 18px}
+.foot{color:var(--soft);font-size:14px;border-top:1px solid var(--line);padding-top:16px}
+</style>
+</head>
+<body>
+<header class="topbar home-top"><div class="wrap"><span class="brand"><b>Practica</b>mos</span></div></header>
+<section class="hero"><div class="wrap">
+  <h1>¿Qué practicamos hoy?</h1>
+  <p>Ejercicios interactivos para repasar jugando. Tu progreso se guarda en este navegador.</p>
+</div></section>
+<main class="paper"><div class="wrap">
+  <div id="list"></div>
+  <p class="foot">Hecho en casa, ejercicio a ejercicio.</p>
+</div></main>
+<script>
+{
+/* ───────────────────────────────────────────────────────────
+   EJERCICIOS · para añadir uno nuevo:
+   1. Crea su carpeta con un index.html que enlace ../css/estilo.css
+      (copia la cabecera <header class="topbar"> de cualquier ejercicio)
+   2. Añade aquí un objeto con su asignatura, título, descripción y carpeta.
+      "pic" es el nombre de un dibujo de PICS (o déjalo vacío).
+      "progress" es opcional: devuelve filas [etiqueta, hecho, total].
+   ─────────────────────────────────────────────────────────── */
+const read=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}};
+const EXERCISES=[
+ {subject:'Física y Química',course:'2º ESO',title:'Elementario',href:'tabla-periodica/index.html',pic:'tabla',
+  desc:'Aprende la tabla periódica: escribe el símbolo y el nombre de cada elemento para colorear su casilla.',
+  progress:()=>[['Símbolo → Nombre','s2n'],['Nombre → Símbolo','n2s'],['Símbolo + Nombre','both']].map(([l,m])=>[l,Object.keys(read('elementario-progreso-'+m+'-v2')).length,118])},
+ {subject:'Física y Química',course:'2º ESO',title:'Laboratorio de enlaces',href:'enlaces/index.html',pic:'enlaces',
+  desc:'Une átomos rellenando los huecos de su última capa: enlaces covalentes e iónicos y química orgánica, con retos y modo libre.',
+  progress:()=>{const p=read('labEnlaces.v1'),t=p.totals||{names:['Enlaces'],series:[15],found:47},d=p.done||{};
+    const n=i=>Object.keys(d).filter(k=>k.startsWith(i+'-')||(i===0&&/^\d+$/.test(k))).length;
+    return [...t.series.map((tot,i)=>['Retos · '+t.names[i],n(i),tot]),['Sustancias descubiertas',Object.keys(p.found||{}).length,t.found]]}}
+];
+const FAM=['alkali','alkaline','transition','posttrans','metalloid','nonmetal','halogen','noble'];
+const PICS={
+ tabla:()=>{let h='<rect width="400" height="170" fill="var(--paper)"/>';const rows=[[1,18],[1,2,13,14,15,16,17,18],[1,2,13,14,15,16,17,18],[...Array(18).keys()].map(i=>i+1),[...Array(18).keys()].map(i=>i+1)];
+   const fam=(r,c)=>c===1?(r===0?5:0):c===2?1:c===18?7:c===17?6:c>=3&&c<=12?2:c===13||(c===14&&r>2)?3:(c-r>11&&c<17)?5:4;let s=7;
+   rows.forEach((cols,r)=>cols.forEach(c=>{s=s*16807%2147483647;const filled=s%10<7;h+=`<rect x="${20+(c-1)*20.5}" y="${18+r*28}" width="18" height="24" rx="4" fill="${filled?`var(--cat-${FAM[fam(r,c)]})`:'var(--surface)'}" stroke="${filled?'rgba(0,0,0,.12)':'var(--line)'}"/>`}));
+   return h+'<text x="34" y="36" font-family="Fredoka" font-weight="700" font-size="13" fill="#151b36" text-anchor="middle">H</text>'},
+ enlaces:()=>{const at=(x,y,R,c,sym)=>`<circle cx="${x}" cy="${y}" r="${R}" fill="none" stroke="var(--ok)" stroke-width="3"/><circle cx="${x}" cy="${y}" r="14" fill="${c}"/><text x="${x}" y="${y+5}" font-family="Fredoka" font-weight="700" font-size="14" fill="#fff" text-anchor="middle">${sym}</text>`;
+   const e=(x,y,c)=>`<circle cx="${x}" cy="${y}" r="5" fill="${c}"/>`;const O='#e0322b',H='#8a94a6';
+   return `<rect width="400" height="170" fill="var(--paper)"/><line x1="226" y1="68" x2="252" y2="52" stroke="var(--bond,var(--ink))" stroke-width="3.5" stroke-linecap="round"/><line x1="226" y1="102" x2="252" y2="118" stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round"/>`+
+   at(190,85,38,O,'O')+at(282,40,24,H,'H')+at(282,130,24,H,'H')+e(219,70,O)+e(214,62,H)+e(219,100,O)+e(214,108,H)+e(152,79,O)+e(152,91,O)+e(184,47,O)+e(196,47,O)+e(184,123,O)+e(196,123,O)+
+   `<rect x="148" y="146" width="96" height="22" rx="11" fill="var(--ok)"/><text x="196" y="161" font-family="Nunito" font-weight="800" font-size="13" fill="var(--bg)" text-anchor="middle">H₂O · agua</text>`}
+};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const groups={};EXERCISES.forEach(x=>(groups[x.subject]=groups[x.subject]||[]).push(x));
+document.getElementById('list').innerHTML=Object.entries(groups).map(([sub,xs])=>`<section class="subject"><h2>${esc(sub)} <small>${esc(xs[0].course||'')}</small></h2><div class="grid">${xs.map(x=>{
+  const rows=x.progress?x.progress():[];
+  return `<a class="ex" href="${esc(x.href)}"><span class="pic">${PICS[x.pic]?`<svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${PICS[x.pic]()}</svg>`:''}</span><div class="body"><h3>${esc(x.title)}</h3><p>${esc(x.desc)}</p>
+  ${rows.length?`<div class="prog">${rows.map(([l,d,t])=>`<span>${esc(l)}</span><span class="meter"><i style="width:${Math.min(100,d/t*100)}%"></i></span><b>${d} / ${t}</b>`).join('')}</div>`:''}<span class="go">Practicar →</span></div></a>`}).join('')}</div></section>`).join('');
+}
+</script>
+</body>
+</html>
