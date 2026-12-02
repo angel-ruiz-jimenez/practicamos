@@ -55,7 +55,7 @@ const EXERCISES=[
   desc:'Aprende la tabla periódica: escribe el símbolo y el nombre de cada elemento para colorear su casilla.',
   progress:()=>[['Símbolo → Nombre','s2n'],['Nombre → Símbolo','n2s'],['Símbolo + Nombre','both']].map(([l,m])=>[l,Object.keys(read('elementario-progreso-'+m+'-v2')).length,118])},
  {subject:'Física y Química',course:'2º ESO',title:'Laboratorio de enlaces',href:'enlaces/index.html',pic:'enlaces',
-  desc:'Une átomos rellenando los huecos de su última capa: enlaces covalentes e iónicos y química orgánica, con retos y modo libre.',
+  desc:'Une átomos rellenando los huecos de su última capa: enlaces covalentes e iónicos y química orgánica, con explicaciones, retos, preguntas y modo libre.',
   progress:()=>{const p=read('labEnlaces.v1'),t=p.totals||{names:['Enlaces'],series:[15],found:47},d=p.done||{};
     const n=i=>Object.keys(d).filter(k=>k.startsWith(i+'-')||(i===0&&/^\d+$/.test(k))).length;
     return [...t.series.map((tot,i)=>['Retos · '+t.names[i],n(i),tot]),['Sustancias descubiertas',Object.keys(p.found||{}).length,t.found]]}}
