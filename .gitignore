@@ -1,0 +1,4 @@
+# Listas de regalos: no deben publicarse (el repositorio es público)
+regalos-qr/*.json
+regalos-qr/*.txt
+.DS_Store

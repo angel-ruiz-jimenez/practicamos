@@ -1,0 +1,31 @@
+/* Regalos QR · estilo común (mensaje, lector y generador) */
+@import url("https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@400;600;800&display=swap");
+:root{--verde:#123d2e;--verde2:#1b5a43;--rojo:#c0262d;--oro:#f0c05a;--crema:#fff8ec;--tinta:#2b1d14;--suave:#6b5a4c;--linea:#e8d9bf;--ok:#128a43;--mal:#c0262d}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--verde);color:var(--tinta);font:17px/1.55 Nunito,system-ui,sans-serif;min-height:100vh}
+h1,h2,h3{font-family:Fredoka,system-ui,sans-serif;margin:0;line-height:1.1}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+.top{color:var(--crema);text-align:center;padding:18px 0 8px}
+.top h1{font-size:clamp(30px,6vw,44px);font-weight:700}
+.top p{margin:6px 0 0;opacity:.85}
+.card{background:var(--crema);border-radius:20px;padding:18px 20px;margin-top:16px;box-shadow:0 10px 24px -14px rgba(0,0,0,.6)}
+.card h2{font-size:24px;margin-bottom:8px}
+label{display:block;font-weight:800;margin:10px 0 4px}
+input,textarea,select{width:100%;font:inherit;padding:10px 12px;border:2px solid var(--linea);border-radius:12px;background:#fff;color:var(--tinta)}
+textarea{min-height:170px;resize:vertical}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--oro);outline-offset:2px}
+.btn{font:600 18px Fredoka,system-ui,sans-serif;min-height:48px;padding:10px 20px;border-radius:14px;border:0;background:var(--rojo);color:#fff;cursor:pointer}
+.btn:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.sec{background:#fff;color:var(--verde);border:2px solid var(--linea)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.hint{color:var(--suave);font-size:15px;margin:6px 0 0}
+.msg{margin-top:12px;padding:10px 14px;border-radius:12px;font-weight:700}
+.msg.bad{background:#fbd9db;color:#7a1218}
+.msg.ok{background:#d6f0df;color:#0b5a2b}
+.msg.info{background:#f5ecd5;color:var(--tinta)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.cols{grid-template-columns:1fr}}
+.nav{text-align:center;margin-top:20px}
+.nav a{color:var(--oro);font-weight:800}

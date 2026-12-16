@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Lector de regalos</title>
+<link rel="stylesheet" href="regalos.css">
+<style>
+.visor{position:relative;border-radius:16px;overflow:hidden;background:#000;aspect-ratio:4/3}
+.visor video{width:100%;height:100%;object-fit:cover;display:block}
+.visor::after{content:"";position:absolute;inset:18% 22%;border:4px solid var(--oro);border-radius:18px;pointer-events:none;box-shadow:0 0 0 999px rgba(0,0,0,.28)}
+.resultado{font:600 clamp(24px,5vw,32px)/1.25 Fredoka,system-ui,sans-serif;color:var(--verde);padding:6px 0;overflow-wrap:anywhere}
+ol{padding-left:24px;margin:8px 0 0}li{margin:4px 0;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><h1>🎁 Lector de regalos</h1><p>Escanea la pegatina para saber qué regalo es</p></header>
+
+  <section class="card" id="cPw">
+    <h2>Contraseña</h2>
+    <label for="pw">Cualquiera de las contraseñas que usaste al generar los QR</label>
+    <input id="pw" type="password" autocomplete="current-password">
+    <div class="row"><button class="btn" id="ini">📷 Empezar a escanear</button>
+      <label class="btn sec" style="margin:0;cursor:pointer">🖼 Usar una foto<input id="foto" type="file" accept="image/*" hidden></label></div>
+    <div id="aviso"></div>
+    <p class="hint" id="recuerda" hidden>🔓 Contraseña recordada hasta que cierres esta pestaña. <button class="btn sec" id="olvida" style="min-height:36px;padding:4px 12px;font-size:15px">Olvidarla</button></p>
+  </section>
+
+  <section class="card" id="cVisor" hidden>
+    <div class="visor"><video id="video" playsinline muted></video></div>
+    <canvas id="cv" hidden></canvas>
+    <p class="hint" id="estado">Apunta la cámara al QR de la pegatina…</p>
+    <div class="row"><button class="btn sec" id="parar">Cerrar cámara</button></div>
+  </section>
+
+  <section class="card" id="cRes" hidden>
+    <h2>Regalo encontrado</h2>
+    <div class="resultado" id="res"></div>
+    <div class="row"><button class="btn" id="otro">📷 Escanear otro</button></div>
+  </section>
+
+  <section class="card" id="cHist" hidden>
+    <h2>Escaneados en esta sesión</h2>
+    <ol id="hist"></ol>
+    <div class="row"><button class="btn sec" id="borrar">Borrar lista</button></div>
+  </section>
+  <p class="nav"><a href="generador.html">Ir al generador →</a></p>
+</div>
+<script src="lib/jsQR.js"></script>
+<script src="regalos.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const aviso=(t,c)=>{$('aviso').innerHTML='';if(t){const d=document.createElement('div');d.className='msg '+c;d.textContent=t;$('aviso').append(d)}};
+const cv=$('cv'),ctx=cv.getContext('2d',{willReadFrequently:true});
+let stream=null,activo=false,raf=0,pausaMsg=0;
+const historial=[];
+/* la contraseña se guarda solo en sessionStorage: dura lo que dure esta pestaña (y sobrevive a recargarla) */
+const mem={get(){try{return sessionStorage.getItem('regalosPw')||''}catch(e){return ''}},
+  set(v){try{sessionStorage.setItem('regalosPw',v)}catch(e){}},del(){try{sessionStorage.removeItem('regalosPw')}catch(e){}}};
+function muestraRecuerda(){$('recuerda').hidden=!mem.get()}
+if(mem.get()){$('pw').value=mem.get()}
+muestraRecuerda();
+
+function pw(){const p=$('pw').value;if(!p){aviso('Escribe primero la contraseña.','bad');$('pw').focus();return null}return p}
+
+async function procesar(texto){           // true si era un QR de regalos
+  const carga=Regalos.esCarga(texto);
+  if(!carga){return false}
+  try{
+    const t=await Regalos.descifrar(carga,$('pw').value);
+    mem.set($('pw').value);muestraRecuerda();
+    if(navigator.vibrate)navigator.vibrate(120);
+    $('res').textContent=t;$('cRes').hidden=false;$('cRes').scrollIntoView({behavior:'smooth',block:'nearest'});
+    if(historial[historial.length-1]!==t){historial.push(t);pintaHist()}
+    aviso('','');return true;
+  }catch(e){
+    if(e.message==='clave'){mem.del();muestraRecuerda()}
+    aviso(e.message==='clave'?'Contraseña incorrecta. Revísala e inténtalo de nuevo.':'Este código está dañado o no se pudo leer.','bad');
+    $('cRes').hidden=true;return true;
+  }
+}
+function pintaHist(){const o=$('hist');o.innerHTML='';historial.forEach(t=>{const li=document.createElement('li');li.textContent=t;o.append(li)});$('cHist').hidden=!historial.length}
+
+async function iniciar(){
+  if(!pw())return;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return aviso('Este navegador no permite usar la cámara. Prueba con «Usar una foto».','bad');
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280}},audio:false})}
+  catch(e){return aviso('No hay permiso para usar la cámara. Actívalo en los ajustes del navegador o usa «Usar una foto».','bad')}
+  aviso('','');$('cRes').hidden=true;$('video').srcObject=stream;await $('video').play();
+  $('cVisor').hidden=false;$('estado').textContent='Apunta la cámara al QR de la pegatina…';
+  activo=true;tick();
+}
+function parar(){activo=false;cancelAnimationFrame(raf);if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$('cVisor').hidden=true}
+async function tick(){
+  if(!activo)return;
+  const v=$('video');
+  if(v.readyState>=2&&v.videoWidth){
+    const s=Math.min(1,1000/Math.max(v.videoWidth,v.videoHeight));
+    cv.width=Math.round(v.videoWidth*s);cv.height=Math.round(v.videoHeight*s);
+    ctx.drawImage(v,0,0,cv.width,cv.height);
+    const img=ctx.getImageData(0,0,cv.width,cv.height),c=jsQR(img.data,img.width,img.height,{inversionAttempts:'attemptBoth'});
+    if(c&&c.data){
+      activo=false;
+      if(await procesar(c.data)){parar();return}
+      $('estado').textContent='Ese código no es de los regalos. Prueba con otro…';
+      clearTimeout(pausaMsg);pausaMsg=setTimeout(()=>{$('estado').textContent='Apunta la cámara al QR de la pegatina…'},3000);
+      activo=true;
+    }
+  }
+  raf=requestAnimationFrame(tick);
+}
+$('ini').onclick=iniciar;
+$('olvida').onclick=()=>{mem.del();$('pw').value='';muestraRecuerda();$('pw').focus()};
+$('otro').onclick=()=>{$('cRes').hidden=true;iniciar()};
+$('parar').onclick=parar;
+$('borrar').onclick=()=>{historial.length=0;pintaHist()};
+$('foto').onchange=e=>{
+  const f=e.target.files[0];e.target.value='';if(!f||!pw())return;
+  const im=new Image();im.onload=async()=>{
+    const s=Math.min(1,2000/Math.max(im.width,im.height));cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);
+    ctx.drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(im.src);
+    const d=ctx.getImageData(0,0,cv.width,cv.height),c=jsQR(d.data,d.width,d.height,{inversionAttempts:'attemptBoth'});
+    if(!c)return aviso('No he encontrado ningún QR en la foto.','bad');
+    if(!await procesar(c.data))aviso('Ese código no es de los regalos.','bad')};
+  im.onerror=()=>aviso('No se pudo abrir la imagen.','bad');im.src=URL.createObjectURL(f)};
+addEventListener('pagehide',parar);
+</script>
+</body>
+</html>

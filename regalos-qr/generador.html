@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Generador de QR de regalos</title>
+<link rel="stylesheet" href="regalos.css">
+<style>
+.hoja{background:#fff;border-radius:12px;padding:6mm;display:flex;flex-wrap:wrap;gap:0;align-content:flex-start}
+.peg{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2mm;border:.2mm dashed #b9ad98;break-inside:avoid;background:#fff;color:#000}
+.peg svg{display:block;width:var(--q);height:var(--q)}
+.peg svg.motivo{width:calc(var(--q) * 120 / 84);height:calc(var(--q) * 142 / 84)}
+.peg small{font:700 8pt Nunito,sans-serif;margin-top:1mm}
+table{width:100%;border-collapse:collapse;font-size:16px}
+td,th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--linea);vertical-align:top}
+th{font-family:Fredoka,sans-serif}
+pre{background:#fff;border:2px solid var(--linea);border-radius:12px;padding:10px 12px;overflow-x:auto;font-size:14px;margin:8px 0 0}
+@page{size:A4;margin:10mm}
+@media print{
+  body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .wrap>*:not(#salida){display:none!important}
+  #salida,#salida .card{margin:0;padding:0;background:none;box-shadow:none}
+  #salida>:not(.hoja){display:none!important}
+  .hoja{padding:0;border-radius:0}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><h1>🎁 Generador de QR</h1><p>Crea los códigos secretos para identificar los regalos</p></header>
+
+  <section class="card">
+    <h2>1. Los regalos</h2>
+    <label for="lista">Un regalo por línea, o una lista JSON (para quién y qué es)</label>
+    <textarea id="lista" placeholder="Para Lucía: bicicleta azul&#10;Para Pablo: set de Lego del castillo&#10;Para la abuela: bufanda"></textarea>
+    <div class="row"><label class="btn sec" style="margin:0;cursor:pointer">📂 Cargar archivo .json o .txt<input id="arch" type="file" accept=".json,.txt,application/json,text/plain" hidden></label></div>
+    <p class="hint"><span id="cuenta">0 regalos</span> · El archivo se lee solo en tu navegador: no se sube a ningún sitio. <b>No lo guardes dentro del repositorio</b>, porque es público.</p>
+    <details style="margin-top:8px"><summary><b>Formato JSON admitido</b></summary>
+<pre>[
+  {"para": "Lucía", "regalo": "bicicleta azul"},
+  {"para": "Pablo", "regalo": "Lego del castillo", "nota": "en el armario del pasillo"},
+  "Para la abuela: bufanda"
+]</pre>
+      <p class="hint">También vale <code>{"regalos": [ … ]}</code>. Cada elemento puede ser un texto o un objeto con <code>para</code>, <code>regalo</code> y, si quieres, <code>nota</code>.</p></details>
+
+    <h2 style="margin-top:18px">2. Contraseñas</h2>
+    <p class="hint" style="margin:0 0 4px">Cualquiera de las dos abre todos los QR. La segunda es opcional (p. ej. la de tu mujer).</p>
+    <div class="cols">
+      <div><label for="a1">Contraseña 1</label><input id="a1" type="password" autocomplete="new-password">
+        <label for="a2">Repítela</label><input id="a2" type="password" autocomplete="new-password"></div>
+      <div><label for="b1">Contraseña 2 (opcional)</label><input id="b1" type="password" autocomplete="new-password">
+        <label for="b2">Repítela</label><input id="b2" type="password" autocomplete="new-password"></div>
+    </div>
+    <p class="hint"><b>Si las pierdes, los QR ya impresos no se pueden recuperar.</b> Úsalas igual en todos los QR de este año.</p>
+
+    <h2 style="margin-top:18px">3. Pegatinas</h2>
+    <div class="cols">
+      <div><label for="mot">Motivo</label>
+        <select id="mot"><option value="regalo" selected>Paquete de regalo (con lazo)</option><option value="ninguno">Solo el QR</option></select></div>
+      <div><label for="tam">Tamaño del QR</label>
+        <select id="tam"><option value="25">2,5 cm (pequeño)</option><option value="30" selected>3 cm</option><option value="35">3,5 cm</option><option value="40">4 cm</option><option value="50">5 cm</option></select></div>
+      <div><label for="num">Numerar pegatinas</label>
+        <select id="num"><option value="1" selected>Sí, con un número debajo</option><option value="0">No</option></select></div>
+    </div>
+    <p class="hint">Con el paquete de regalo, la pegatina completa mide aproximadamente 1,4 veces el tamaño del QR de ancho y 1,7 de alto. Imprímela en color y sobre papel adhesivo.</p>
+    <details style="margin-top:12px"><summary><b>Avanzado</b>: dirección a la que apuntan los QR</summary>
+      <label for="base">Dirección de la carpeta regalos-qr publicada</label>
+      <input id="base" type="url">
+      <p class="hint">Debe ser la dirección pública de esta carpeta (acabada en <code>/regalos-qr/</code>). Para probar en tu ordenador: <code>http://localhost:8000/regalos-qr/</code>.</p></details>
+    <div class="row"><button class="btn" id="gen">Generar QR</button></div>
+    <div id="aviso"></div>
+  </section>
+
+  <section class="card" id="salida" hidden>
+    <h2>Hoja para imprimir</h2>
+    <div class="row" style="margin:0 0 12px"><button class="btn" id="imp">🖨 Imprimir hoja</button>
+      <span class="hint" style="margin:0">En el diálogo de impresión elige A4, escala 100 % y activa «gráficos de fondo» para que salga el color.</span></div>
+    <div class="hoja" id="hoja"></div>
+    <h2 style="margin-top:20px">Tu chuleta (no se imprime)</h2>
+    <div class="row" style="margin:0 0 8px"><button class="btn sec" id="copia">📋 Copiar chuleta</button><span class="hint" style="margin:0" id="copiaMsg">Pégala en las notas del móvil.</span></div>
+    <table><thead><tr><th>Nº</th><th>Regalo</th></tr></thead><tbody id="chuleta"></tbody></table>
+  </section>
+  <p class="nav"><a href="lector.html">Ir al lector →</a></p>
+</div>
+<script src="lib/qrcode.js"></script>
+<script src="regalos.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+/* dirección por defecto: esta misma carpeta si está publicada; si no, la de GitHub Pages */
+const POR_DEFECTO='https://angel-ruiz-jimenez.github.io/practicamos/regalos-qr/';
+$('base').value=/^https?:$/.test(location.protocol)&&!/^(localhost|127\.)/.test(location.hostname)?new URL('./',location.href).href:POR_DEFECTO;
+
+function aTexto(x){
+  if(typeof x==='string')return x.trim();
+  if(x&&typeof x==='object'){
+    if(x.texto)return String(x.texto).trim();
+    const para=x.para??x.destinatario,reg=x.regalo;
+    if(!reg)throw new Error('Cada regalo del JSON necesita al menos el campo "regalo".');
+    return(para?'Para '+para+': ':'')+reg+(x.nota?' ('+x.nota+')':'');
+  }
+  throw new Error('Elemento no válido en el JSON.');
+}
+function leer(){
+  const v=$('lista').value.trim();if(!v)return[];
+  if(/^[\[{]/.test(v)){
+    let j;try{j=JSON.parse(v)}catch(e){throw new Error('El JSON no es válido: '+e.message)}
+    if(!Array.isArray(j))j=j&&j.regalos;
+    if(!Array.isArray(j))throw new Error('El JSON debe ser una lista, o un objeto con la clave "regalos".');
+    return j.map(aTexto).filter(Boolean);
+  }
+  return v.split('\n').map(s=>s.trim()).filter(Boolean);
+}
+const aviso=(t,c)=>{$('aviso').innerHTML='';if(t){const d=document.createElement('div');d.className='msg '+c;d.textContent=t;$('aviso').append(d)}};
+function cuenta(){try{const n=leer().length;$('cuenta').textContent=n+(n===1?' regalo':' regalos')}catch(e){$('cuenta').textContent='Lista no válida'}}
+$('lista').addEventListener('input',cuenta);
+$('arch').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('lista').value=await f.text();cuenta();aviso('','')};
+
+/* QR dentro de un paquete de regalo: caja roja, cintas doradas en los bordes y lazo arriba (120 × 142) */
+function paquete(svgQr){
+  const qr=svgQr.replace('<svg version="1.1" xmlns="http://www.w3.org/2000/svg"','<svg x="18" y="40" width="84" height="84"');
+  const lazo='fill="#f0c05a" stroke="#b8862a" stroke-width="1.5" stroke-linejoin="round"';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 142" class="motivo">
+<rect x="0" y="22" width="120" height="120" rx="8" fill="#c0262d"/>
+<g fill="#f0c05a"><rect x="52" y="22" width="16" height="14"/><rect x="52" y="128" width="16" height="14"/><rect x="0" y="74" width="14" height="16"/><rect x="106" y="74" width="14" height="16"/></g>
+<rect x="14" y="36" width="92" height="92" rx="3" fill="#fff"/>${qr}
+<path d="M60 22C44 -2 16 2 26 17 32 26 52 25 60 22Z" ${lazo}/><path d="M60 22C76 -2 104 2 94 17 88 26 68 25 60 22Z" ${lazo}/>
+<circle cx="60" cy="21" r="6" fill="#d99a1e" stroke="#b8862a" stroke-width="1.5"/></svg>`;
+}
+
+$('gen').onclick=async()=>{
+  aviso('');
+  let regalos;try{regalos=leer()}catch(e){return aviso(e.message,'bad')}
+  let base=$('base').value.trim();
+  if(!regalos.length)return aviso('Escribe o carga al menos un regalo.','bad');
+  const pws=[];
+  const a=$('a1').value,b=$('b1').value;
+  if(a.length<4)return aviso('La contraseña 1 debe tener al menos 4 caracteres.','bad');
+  if(a!==$('a2').value)return aviso('Las dos veces de la contraseña 1 no coinciden.','bad');
+  pws.push(a);
+  if(b||$('b2').value){
+    if(b.length<4)return aviso('La contraseña 2 debe tener al menos 4 caracteres (o déjala vacía).','bad');
+    if(b!==$('b2').value)return aviso('Las dos veces de la contraseña 2 no coinciden.','bad');
+    if(b===a)return aviso('Las dos contraseñas son iguales: pon una distinta o deja la 2 vacía.','bad');
+    pws.push(b);
+  }
+  if(!/^(https:\/\/|http:\/\/(localhost|127\.0\.0\.1)[:\/])/.test(base))return aviso('La dirección debe empezar por https:// (o http://localhost para pruebas).','bad');
+  if(!base.endsWith('/'))base+='/';
+  $('gen').disabled=true;aviso('Generando…','info');
+  try{
+    const q=+$('tam').value,numerar=$('num').value==='1',conMotivo=$('mot').value==='regalo';
+    const hoja=$('hoja'),ch=$('chuleta');hoja.innerHTML='';ch.innerHTML='';
+    hoja.style.setProperty('--q',q+'mm');
+    let largo=0;
+    for(const [i,t] of regalos.entries()){
+      const url=base+'#'+await Regalos.cifrar(t,pws);
+      const qr=qrcode(0,'M');qr.addData(url,'Byte');qr.make();largo=Math.max(largo,url.length);
+      const svg=qr.createSvgTag({cellSize:1,margin:2,scalable:true});
+      const p=document.createElement('div');p.className='peg';p.innerHTML=conMotivo?paquete(svg):svg;
+      if(numerar){const s=document.createElement('small');s.textContent=i+1;p.append(s)}
+      hoja.append(p);
+      const tr=document.createElement('tr'),c1=document.createElement('td'),c2=document.createElement('td');
+      c1.textContent=i+1;c2.textContent=t;tr.append(c1,c2);ch.append(tr);
+    }
+    $('salida').hidden=false;
+    const denso=largo>300;
+    aviso(denso?'Hecho. Ojo: algún QR es muy denso; si cuesta leerlo, acorta el texto o usa un tamaño mayor.':'Listo: '+regalos.length+(regalos.length===1?' QR generado.':' QR generados.'),denso?'info':'ok');
+    if($('salida').scrollIntoView)$('salida').scrollIntoView({behavior:'smooth'});
+  }catch(e){aviso('No se pudo generar: '+e.message,'bad')}
+  $('gen').disabled=false;
+};
+$('imp').onclick=()=>window.print();
+$('copia').onclick=async()=>{
+  const txt=[...$('chuleta').rows].map(r=>r.cells[0].textContent+'. '+r.cells[1].textContent).join('\n');
+  try{await navigator.clipboard.writeText(txt)}
+  catch(e){const t=document.createElement('textarea');t.value=txt;document.body.append(t);t.select();try{document.execCommand('copy')}catch(_){}t.remove()}
+  $('copiaMsg').textContent='✔ Copiada ('+$('chuleta').rows.length+' regalos).';
+};
+</script>
+</body>
+</html>
