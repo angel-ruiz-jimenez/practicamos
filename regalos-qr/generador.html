@@ -10,7 +10,7 @@
 .hoja{background:#fff;border-radius:12px;padding:6mm;display:flex;flex-wrap:wrap;gap:0;align-content:flex-start}
 .peg{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2mm;border:.2mm dashed #b9ad98;break-inside:avoid;background:#fff;color:#000}
 .peg svg{display:block;width:var(--q);height:var(--q)}
-.peg svg.motivo{width:calc(var(--q) * 120 / 84);height:calc(var(--q) * 142 / 84)}
+.peg svg.motivo{width:calc(var(--q) * 130 / 76);height:calc(var(--q) * 160 / 76)}
 .peg small{font:700 8pt Nunito,sans-serif;margin-top:1mm}
 table{width:100%;border-collapse:collapse;font-size:16px}
 td,th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--linea);vertical-align:top}
@@ -63,7 +63,7 @@ pre{background:#fff;border:2px solid var(--linea);border-radius:12px;padding:10p
       <div><label for="num">Numerar pegatinas</label>
         <select id="num"><option value="1" selected>Sí, con un número debajo</option><option value="0">No</option></select></div>
     </div>
-    <p class="hint">Con el paquete de regalo, la pegatina completa mide aproximadamente 1,4 veces el tamaño del QR de ancho y 1,7 de alto. Imprímela en color y sobre papel adhesivo.</p>
+    <p class="hint">Con el paquete de regalo, la pegatina completa mide aproximadamente 1,7 veces el tamaño del QR de ancho y 2,1 de alto. Imprímela en color y sobre papel adhesivo.</p>
     <details style="margin-top:12px"><summary><b>Avanzado</b>: dirección a la que apuntan los QR</summary>
       <label for="base">Dirección de la carpeta regalos-qr publicada</label>
       <input id="base" type="url">
@@ -116,16 +116,20 @@ function cuenta(){try{const n=leer().length;$('cuenta').textContent=n+(n===1?' r
 $('lista').addEventListener('input',cuenta);
 $('arch').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('lista').value=await f.text();cuenta();aviso('','')};
 
-/* QR dentro de un paquete de regalo: caja roja, cintas doradas en los bordes y lazo arriba (120 × 142) */
+/* QR en una etiqueta pegada sobre un paquete envuelto: tapa, papel con lunares, cinta dorada y lazo (130 × 160) */
 function paquete(svgQr){
-  const qr=svgQr.replace('<svg version="1.1" xmlns="http://www.w3.org/2000/svg"','<svg x="18" y="40" width="84" height="84"');
+  const qr=svgQr.replace('<svg version="1.1" xmlns="http://www.w3.org/2000/svg"','<svg x="27" y="66" width="76" height="76"');
   const lazo='fill="#f0c05a" stroke="#b8862a" stroke-width="1.5" stroke-linejoin="round"';
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 142" class="motivo">
-<rect x="0" y="22" width="120" height="120" rx="8" fill="#c0262d"/>
-<g fill="#f0c05a"><rect x="52" y="22" width="16" height="14"/><rect x="52" y="128" width="16" height="14"/><rect x="0" y="74" width="14" height="16"/><rect x="106" y="74" width="14" height="16"/></g>
-<rect x="14" y="36" width="92" height="92" rx="3" fill="#fff"/>${qr}
-<path d="M60 22C44 -2 16 2 26 17 32 26 52 25 60 22Z" ${lazo}/><path d="M60 22C76 -2 104 2 94 17 88 26 68 25 60 22Z" ${lazo}/>
-<circle cx="60" cy="21" r="6" fill="#d99a1e" stroke="#b8862a" stroke-width="1.5"/></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 130 160" class="motivo">
+<defs><pattern id="papel" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="1.6" fill="#fff" fill-opacity=".3"/><circle cx="10.5" cy="10.5" r="1.6" fill="#fff" fill-opacity=".3"/></pattern></defs>
+<rect x="10" y="54" width="110" height="100" rx="5" fill="#c0262d"/><rect x="10" y="54" width="110" height="100" rx="5" fill="url(#papel)"/>
+<rect x="4" y="30" width="122" height="25" rx="4" fill="#a31d24"/><rect x="4" y="30" width="122" height="25" rx="4" fill="url(#papel)"/>
+<rect x="10" y="55" width="110" height="4" fill="#000" fill-opacity=".18"/>
+<rect x="54" y="30" width="22" height="124" fill="#f0c05a"/><rect x="54" y="30" width="2.5" height="124" fill="#d99a1e"/><rect x="73.5" y="30" width="2.5" height="124" fill="#d99a1e"/>
+<rect x="25.5" y="64.8" width="82" height="82" rx="5" fill="#000" fill-opacity=".28"/>
+<rect x="24" y="63" width="82" height="82" rx="5" fill="#fff"/>${qr}
+<path d="M65 31C44 5 14 11 26 27 33 35 56 35 65 31Z" ${lazo}/><path d="M65 31C86 5 116 11 104 27 97 35 74 35 65 31Z" ${lazo}/>
+<circle cx="65" cy="30" r="7" fill="#d99a1e" stroke="#b8862a" stroke-width="1.5"/></svg>`;
 }
 
 $('gen').onclick=async()=>{
